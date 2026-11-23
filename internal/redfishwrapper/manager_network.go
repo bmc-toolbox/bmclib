@@ -58,7 +58,7 @@ func (c *Client) SetManagerNetworkService(ctx context.Context, service bmc.Manag
 		return err
 	}
 
-	present, err := managerNetworkProtocolProperties(np)
+	present, err := resourceProperties(np.RawData)
 	if err != nil {
 		return fmt.Errorf("manager %s NetworkProtocol: %w", managerID, err)
 	}
@@ -333,7 +333,7 @@ func toManagerEthernetInterface(eth *schemas.EthernetInterface) bmc.ManagerEther
 // disabled one look alike; the property names present in the resource document decide which
 // services are listed, the values come from gofish.
 func toManagerNetworkProtocol(np *schemas.ManagerNetworkProtocol) (*bmc.ManagerNetworkProtocol, error) {
-	present, err := managerNetworkProtocolProperties(np)
+	present, err := resourceProperties(np.RawData)
 	if err != nil {
 		return nil, err
 	}
@@ -383,17 +383,16 @@ func managerNetworkServices(np *schemas.ManagerNetworkProtocol) []managerNetwork
 	}
 }
 
-// managerNetworkProtocolProperties reports which properties the resource document carries with a
-// non-null value.
-func managerNetworkProtocolProperties(np *schemas.ManagerNetworkProtocol) (map[string]bool, error) {
+// resourceProperties reports which properties a resource document carries with a non-null value.
+func resourceProperties(raw []byte) (map[string]bool, error) {
 	var document map[string]json.RawMessage
-	if err := json.Unmarshal(np.RawData, &document); err != nil {
+	if err := json.Unmarshal(raw, &document); err != nil {
 		return nil, fmt.Errorf("decoding resource: %w", err)
 	}
 
 	present := make(map[string]bool, len(document))
-	for name, raw := range document {
-		present[name] = string(raw) != "null"
+	for name, value := range document {
+		present[name] = string(value) != "null"
 	}
 
 	return present, nil
