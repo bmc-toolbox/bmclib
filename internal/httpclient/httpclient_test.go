@@ -75,3 +75,23 @@ func TestBuildWithOptions(t *testing.T) {
 		})
 	}
 }
+
+func TestSecureTLSNilTLSClientConfig(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		fmt.Fprintln(w, `{"hello": "client"}`)
+	}))
+	defer server.Close()
+
+	client := &http.Client{Transport: &http.Transport{}}
+	SecureTLS(client, CertPoolFromCert(server.Certificate()))
+
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, server.URL, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Fatalf("unexpected error with trusted CA: %v", err)
+	}
+	_ = resp.Body.Close()
+}
