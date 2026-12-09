@@ -2,6 +2,7 @@ package bmclib
 
 import (
 	"context"
+	"crypto/x509"
 	"errors"
 	"fmt"
 	"net/http"
@@ -247,14 +248,39 @@ func TestOpenFiltered(t *testing.T) {
 
 func TestWithSecureTLSRedfishProviders(t *testing.T) {
 	// A request reaches the server only after a completed TLS handshake. httptest's
-	// certificate is not in the system roots, so with WithSecureTLS no request may arrive.
+	// certificate is not in the system roots, so with WithSecureTLS(nil) no request may arrive,
+	// whereas WithSecureTLS(serverCA) must trust the server's certificate.
 	tests := map[string]func(port string) Option{
-		"gofish": WithRedfishPort,
-		"lenovo": WithLenovoPort,
+		"gofish":     WithRedfishPort,
+		"lenovo":     WithLenovoPort,
+		"supermicro": func(port string) Option { return func(c *Client) { c.providerConfig.supermicro.Port = port } },
+	}
+	modes := []struct {
+		name         string
+		withTLS      func(server *httptest.Server) Option
+		expectReject bool
+	}{
+		{
+			name:    "insecure",
+			withTLS: func(*httptest.Server) Option { return nil },
+		},
+		{
+			name:         "secure_untrusted",
+			withTLS:      func(*httptest.Server) Option { return WithSecureTLS(nil) },
+			expectReject: true,
+		},
+		{
+			name: "secure_trusted_ca",
+			withTLS: func(server *httptest.Server) Option {
+				pool := x509.NewCertPool()
+				pool.AddCert(server.Certificate())
+				return WithSecureTLS(pool)
+			},
+		},
 	}
 	for provider, withPort := range tests {
-		for _, secure := range []bool{false, true} {
-			t.Run(fmt.Sprintf("%s/secure=%t", provider, secure), func(t *testing.T) {
+		for _, mode := range modes {
+			t.Run(fmt.Sprintf("%s/%s", provider, mode.name), func(t *testing.T) {
 				var requests atomic.Int32
 				server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 					requests.Add(1)
@@ -267,8 +293,8 @@ func TestWithSecureTLSRedfishProviders(t *testing.T) {
 					t.Fatal(err)
 				}
 				opts := []Option{withPort(u.Port())}
-				if secure {
-					opts = append(opts, WithSecureTLS(nil))
+				if tlsOpt := mode.withTLS(server); tlsOpt != nil {
+					opts = append(opts, tlsOpt)
 				}
 				cl := NewClient(u.Hostname(), "", "", opts...)
 				cl.Registry.Drivers = cl.Registry.For(provider)
@@ -277,10 +303,10 @@ func TestWithSecureTLSRedfishProviders(t *testing.T) {
 				defer cancel()
 				err = cl.Open(ctx)
 
-				if !secure {
+				if !mode.expectReject {
 					// Open fails on the 404s, but only after the handshake.
 					if requests.Load() == 0 {
-						t.Fatalf("expected the handshake to complete without WithSecureTLS, Open error: %v", err)
+						t.Fatalf("expected the handshake to complete (%s), Open error: %v", mode.name, err)
 					}
 					return
 				}
