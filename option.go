@@ -197,6 +197,13 @@ func WithDellRedfishEtagMatchDisabled(d bool) Option {
 	}
 }
 
+// WithSupermicroEtagMatchDisabled disables use of ETag matching by the Supermicro provider.
+func WithSupermicroEtagMatchDisabled(d bool) Option {
+	return func(args *Client) {
+		args.providerConfig.supermicro.DisableEtagMatch = d
+	}
+}
+
 // WithLenovoPort sets the port for the Lenovo XCC (redfish) provider.
 func WithLenovoPort(port string) Option {
 	return func(args *Client) {

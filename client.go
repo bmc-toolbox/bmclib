@@ -327,6 +327,7 @@ func (c *Client) registerSupermicroProvider() {
 		c.Logger,
 		supermicro.WithHttpClient(&smcHTTPClient),
 		supermicro.WithPort(c.providerConfig.supermicro.Port),
+		supermicro.WithEtagMatchDisabled(c.providerConfig.supermicro.DisableEtagMatch),
 	)
 
 	c.Registry.Register(supermicro.ProviderName, supermicro.ProviderProtocol, supermicro.Features, nil, driverSupermicro)
