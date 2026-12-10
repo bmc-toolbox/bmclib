@@ -80,6 +80,7 @@ var Features = registrar.Features{
 	providers.FeatureGetManagerNetworkProtocol,
 	providers.FeatureSetManagerNetworkService,
 	providers.FeatureSetManagerNTPServers,
+	providers.FeatureUpdateManagerEthernetInterface,
 }
 
 // supports
@@ -129,13 +130,14 @@ func WithPort(port string) Option {
 	}
 }
 
-// compile-time assertions that the provider implements the BIOS configuration interfaces.
+// compile-time assertions that the provider implements these interfaces.
 var (
-	_ bmc.BiosConfigurationGetter     = (*Client)(nil)
-	_ bmc.BiosConfigurationSetter     = (*Client)(nil)
-	_ bmc.BiosConfigurationFileSetter = (*Client)(nil)
-	_ bmc.HTTPBootURISetter           = (*Client)(nil)
-	_ bmc.NetworkBootEnabledSetter    = (*Client)(nil)
+	_ bmc.BiosConfigurationGetter         = (*Client)(nil)
+	_ bmc.BiosConfigurationSetter         = (*Client)(nil)
+	_ bmc.BiosConfigurationFileSetter     = (*Client)(nil)
+	_ bmc.HTTPBootURISetter               = (*Client)(nil)
+	_ bmc.NetworkBootEnabledSetter        = (*Client)(nil)
+	_ bmc.ManagerEthernetInterfaceUpdater = (*Client)(nil)
 )
 
 // Client is a Supermicro BMC connection.
@@ -900,4 +902,13 @@ func (c *Client) SetManagerNTPServers(ctx context.Context, servers []string) (er
 	}
 
 	return c.serviceClient.redfish.SetManagerNTPServers(ctx, servers)
+}
+
+// UpdateManagerEthernetInterface applies the update to the manager ethernet interface with the given ID
+func (c *Client) UpdateManagerEthernetInterface(ctx context.Context, id string, update bmc.ManagerEthernetInterfaceUpdate) (err error) {
+	if c.serviceClient == nil || c.serviceClient.redfish == nil {
+		return errors.Wrap(bmclibErrs.ErrLoginFailed, "client not initialized")
+	}
+
+	return c.serviceClient.redfish.UpdateManagerEthernetInterface(ctx, id, update)
 }
