@@ -71,6 +71,7 @@ var (
 		providers.FeatureGetManagerNetworkProtocol,
 		providers.FeatureSetManagerNetworkService,
 		providers.FeatureSetManagerNTPServers,
+		providers.FeatureUpdateManagerEthernetInterface,
 	}
 
 	errManufacturerUnknown = errors.New("error identifying device manufacturer")
@@ -125,12 +126,13 @@ func WithUseBasicAuth(useBasicAuth bool) Option {
 
 // compile-time assertions that the provider implements these interfaces.
 var (
-	_ bmc.BiosConfigurationGetter     = (*Conn)(nil)
-	_ bmc.BiosConfigurationSetter     = (*Conn)(nil)
-	_ bmc.HTTPBootURISetter           = (*Conn)(nil)
-	_ bmc.NetworkBootEnabledSetter    = (*Conn)(nil)
-	_ bmc.CustomSecureBootKeysAllower = (*Conn)(nil)
-	_ bmc.HTTPBootTLSModeSetter       = (*Conn)(nil)
+	_ bmc.BiosConfigurationGetter         = (*Conn)(nil)
+	_ bmc.BiosConfigurationSetter         = (*Conn)(nil)
+	_ bmc.HTTPBootURISetter               = (*Conn)(nil)
+	_ bmc.NetworkBootEnabledSetter        = (*Conn)(nil)
+	_ bmc.CustomSecureBootKeysAllower     = (*Conn)(nil)
+	_ bmc.HTTPBootTLSModeSetter           = (*Conn)(nil)
+	_ bmc.ManagerEthernetInterfaceUpdater = (*Conn)(nil)
 )
 
 // Conn details for redfish client
@@ -430,4 +432,9 @@ func (c *Conn) SetManagerNetworkService(ctx context.Context, service bmc.Manager
 // SetManagerNTPServers replaces the NTP server list of the manager; an empty list clears it
 func (c *Conn) SetManagerNTPServers(ctx context.Context, servers []string) (err error) {
 	return c.redfishwrapper.SetManagerNTPServers(ctx, servers)
+}
+
+// UpdateManagerEthernetInterface applies the update to the manager ethernet interface with the given ID
+func (c *Conn) UpdateManagerEthernetInterface(ctx context.Context, id string, update bmc.ManagerEthernetInterfaceUpdate) (err error) {
+	return c.redfishwrapper.UpdateManagerEthernetInterface(ctx, id, update)
 }
