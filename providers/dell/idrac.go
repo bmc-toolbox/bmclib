@@ -84,6 +84,9 @@ type Config struct {
 	VersionsNotCompatible []string
 	RootCAs               *x509.CertPool
 	UseBasicAuth          bool
+	// DisableEtagMatch stops the resource ETag from being sent in the If-Match header of
+	// requests that change a resource.
+	DisableEtagMatch bool
 }
 
 // Option for setting optional Client values
@@ -124,6 +127,14 @@ func WithUseBasicAuth(useBasicAuth bool) Option {
 	}
 }
 
+// WithEtagMatchDisabled stops the resource ETag from being sent in the If-Match header of
+// requests that change a resource, for firmware that rejects or mishandles the header.
+func WithEtagMatchDisabled(d bool) Option {
+	return func(c *Config) {
+		c.DisableEtagMatch = d
+	}
+}
+
 // compile-time assertions that the provider implements these interfaces.
 var (
 	_ bmc.BiosConfigurationGetter         = (*Conn)(nil)
@@ -159,6 +170,7 @@ func New(host, user, pass string, log logr.Logger, opts ...Option) *Conn {
 	rfOpts := []redfishwrapper.Option{
 		redfishwrapper.WithHTTPClient(defaultConfig.HttpClient),
 		redfishwrapper.WithVersionsNotCompatible(defaultConfig.VersionsNotCompatible),
+		redfishwrapper.WithEtagMatchDisabled(defaultConfig.DisableEtagMatch),
 		redfishwrapper.WithBasicAuthEnabled(defaultConfig.UseBasicAuth),
 	}
 
