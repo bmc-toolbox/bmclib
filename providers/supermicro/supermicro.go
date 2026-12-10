@@ -104,6 +104,9 @@ type Config struct {
 	HttpClient           *http.Client //nolint:revive // exported field kept for backwards compatibility
 	Port                 string
 	httpClientSetupFuncs []func(*http.Client)
+	// DisableEtagMatch stops the resource ETag from being sent in the If-Match header of
+	// requests that change a resource.
+	DisableEtagMatch bool
 }
 
 // Option for setting optional Client values
@@ -120,6 +123,14 @@ func WithHttpClient(httpClient *http.Client) Option { //nolint:revive // exporte
 func WithSecureTLS(rootCAs *x509.CertPool) Option {
 	return func(c *Config) {
 		c.httpClientSetupFuncs = append(c.httpClientSetupFuncs, httpclient.SecureTLSOption(rootCAs))
+	}
+}
+
+// WithEtagMatchDisabled stops the resource ETag from being sent in the If-Match header of
+// requests that change a resource, for firmware that rejects or mishandles the header.
+func WithEtagMatchDisabled(d bool) Option {
+	return func(c *Config) {
+		c.DisableEtagMatch = d
 	}
 }
 
@@ -178,6 +189,7 @@ func NewClient(host, user, pass string, log logr.Logger, opts ...Option) *Client
 		pass,
 		httpclient.Build(defaultConfig.httpClientSetupFuncs...),
 	)
+	serviceClient.disableEtagMatch = defaultConfig.DisableEtagMatch
 
 	return &Client{
 		serviceClient: serviceClient,
@@ -540,6 +552,8 @@ type serviceClient struct {
 	client    *http.Client
 	redfish   *redfishwrapper.Client
 	sum       *sum.Sum
+	// disableEtagMatch is passed to the redfish client each time the session is opened.
+	disableEtagMatch bool
 }
 
 func newBmcServiceClient(host, port, user, pass string, client *http.Client) *serviceClient {
@@ -580,6 +594,7 @@ func (c *serviceClient) redfishSession(ctx context.Context) (err error) {
 		c.user,
 		c.pass,
 		redfishwrapper.WithHTTPClient(c.client),
+		redfishwrapper.WithEtagMatchDisabled(c.disableEtagMatch),
 	)
 	if err := c.redfish.Open(ctx); err != nil {
 		return err
