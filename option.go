@@ -219,6 +219,13 @@ func WithLenovoUseBasicAuth(useBasicAuth bool) Option {
 	}
 }
 
+// WithLenovoEtagMatchDisabled disables use of ETag matching by the Lenovo XCC provider.
+func WithLenovoEtagMatchDisabled(d bool) Option {
+	return func(args *Client) {
+		args.providerConfig.lenovo.DisableEtagMatch = d
+	}
+}
+
 // WithLenovoVersionsNotCompatible sets the list of incompatible redfish versions
 // for the Lenovo XCC provider.
 //
