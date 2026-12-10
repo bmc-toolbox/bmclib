@@ -215,6 +215,9 @@ func toManagerEthernetInterface(eth *schemas.EthernetInterface) bmc.ManagerEther
 	if len(eth.NameServers) > 0 {
 		out.NameServers = append([]string(nil), eth.NameServers...)
 	}
+	if len(eth.StaticNameServers) > 0 {
+		out.StaticNameServers = append([]string(nil), eth.StaticNameServers...)
+	}
 	for _, a := range eth.IPv4Addresses {
 		out.IPv4Addresses = append(out.IPv4Addresses, bmc.ManagerIPv4Address{
 			Address:    a.Address,

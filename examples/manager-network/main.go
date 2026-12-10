@@ -126,6 +126,9 @@ func main() {
 		if len(eth.NameServers) > 0 {
 			fmt.Printf("           dns  %s\n", strings.Join(eth.NameServers, ", "))
 		}
+		if len(eth.StaticNameServers) > 0 {
+			fmt.Printf("           dns  %s (static)\n", strings.Join(eth.StaticNameServers, ", "))
+		}
 	}
 
 	protocol, err := client.GetManagerNetworkProtocol(ctx)

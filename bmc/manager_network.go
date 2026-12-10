@@ -52,8 +52,12 @@ type ManagerEthernetInterface struct {
 	// VLANEnabled and VLANID describe the VLAN tag of the interface; VLANID is 0 when untagged.
 	VLANEnabled bool
 	VLANID      int
-	// NameServers are the DNS servers in use by the interface.
+	// NameServers are the DNS servers in use by the interface, whatever their source.
 	NameServers []string
+	// StaticNameServers are the statically configured DNS servers, as the BMC reports them, apart
+	// from the ones it obtains through DHCP. Empty when none are configured or the BMC does not
+	// report the property.
+	StaticNameServers []string
 	// Health and State are the Redfish Status fields.
 	Health string
 	State  string

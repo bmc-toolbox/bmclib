@@ -73,12 +73,13 @@ func TestGetManagerEthernetInterfaces(t *testing.T) {
 		IPv6Addresses: []bmc.ManagerIPv6Address{
 			{Address: "fe80::d28e:79ff:feb3:701a", PrefixLength: 64, Origin: "LinkLocal"},
 		},
-		DHCPv4Enabled: false,
-		VLANEnabled:   false,
-		VLANID:        1,
-		NameServers:   []string{"10.0.0.2", "10.0.0.3"},
-		Health:        "OK",
-		State:         "Enabled",
+		DHCPv4Enabled:     false,
+		VLANEnabled:       false,
+		VLANID:            1,
+		NameServers:       []string{"10.0.0.2", "10.0.0.3"},
+		StaticNameServers: []string{"10.0.0.2", "10.0.0.3"},
+		Health:            "OK",
+		State:             "Enabled",
 	}, interfaces[0])
 }
 
