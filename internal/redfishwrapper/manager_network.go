@@ -100,6 +100,50 @@ func (c *Client) SetManagerNTPServers(ctx context.Context, servers []string) err
 	})
 }
 
+// UpdateManagerEthernetInterface applies the update to the ethernet interface with the given
+// resource ID of the BMC that manages the selected system. The properties set in the update are
+// sent in one PATCH; one the interface already has as requested is left out, and an update that
+// changes nothing sends no request.
+//
+// The interface is looked up on the manager of type BMC only (see bmcManager): unlike a read, a
+// write is refused rather than sent to a manager picked by its position in the collection.
+func (c *Client) UpdateManagerEthernetInterface(ctx context.Context, id string, update bmc.ManagerEthernetInterfaceUpdate) error {
+	// Checked before any request; bmc.UpdateManagerEthernetInterfaceFromInterfaces does the same
+	// for a client, this covers a provider called directly.
+	if id == "" {
+		return fmt.Errorf("%w: ID is empty", bmclibErrs.ErrManagerEthernetInterfaceNotFound)
+	}
+	if err := update.Validate(); err != nil {
+		return fmt.Errorf("interface %s: %w", id, err)
+	}
+
+	eth, err := c.bmcEthernetInterface(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	if update.HostName != nil {
+		eth.HostName = *update.HostName
+	}
+
+	if update.StaticNameServers != nil {
+		// Never nil: a nil slice would be sent as null, which a BMC may read as "leave unchanged".
+		nameServers := make([]string, 0, len(*update.StaticNameServers))
+		for _, server := range *update.StaticNameServers {
+			nameServers = append(nameServers, server.Unmap().String())
+		}
+
+		// gofish compares the property with reflect.DeepEqual, for which a list the BMC omits or
+		// reports as null differs from an empty one. Clearing a list that is already empty must
+		// send nothing: a BMC without the property may answer 400 to it.
+		if len(eth.StaticNameServers) > 0 || len(nameServers) > 0 {
+			eth.StaticNameServers = nameServers
+		}
+	}
+
+	return c.updateManagerEthernetInterface(eth)
+}
+
 // managerEthernetInterfaces returns the EthernetInterface resources of the first manager whose
 // EthernetInterfaces collection has members, with the ID of that manager. A manager without the
 // link, or with an empty collection, is skipped; an error raised while collecting is returned.
@@ -134,6 +178,52 @@ func (c *Client) managerEthernetInterfaces(ctx context.Context) ([]*schemas.Ethe
 	}
 
 	return nil, "", bmclibErrs.ErrManagerEthernetInterfacesNotFound
+}
+
+// bmcEthernetInterface returns the EthernetInterface resource with the given ID of the BMC that
+// manages the selected system.
+func (c *Client) bmcEthernetInterface(ctx context.Context, id string) (*schemas.EthernetInterface, error) {
+	manager, err := c.bmcManager(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if manager == nil {
+		return nil, fmt.Errorf("%w: no manager of type BMC manages the selected system", bmclibErrs.ErrManagerEthernetInterfacesNotFound)
+	}
+
+	members, err := manager.EthernetInterfaces()
+	if err != nil {
+		return nil, fmt.Errorf("manager %s EthernetInterfaces: %w", manager.ID, err)
+	}
+
+	found := false
+	for _, eth := range members {
+		if eth == nil {
+			continue
+		}
+		if eth.ID == id {
+			return eth, nil
+		}
+		found = true
+	}
+	if !found {
+		return nil, fmt.Errorf("%w: manager %s", bmclibErrs.ErrManagerEthernetInterfacesNotFound, manager.ID)
+	}
+
+	return nil, fmt.Errorf("%w: manager %s, ID %q", bmclibErrs.ErrManagerEthernetInterfaceNotFound, manager.ID, id)
+}
+
+// updateManagerEthernetInterface writes the properties changed on eth since it was read. gofish
+// PATCHes only those and sends the resource ETag in If-Match unless ETag matching is disabled for
+// the client; it returns an error for any non-2xx response, carrying the BMC's error body.
+func (c *Client) updateManagerEthernetInterface(eth *schemas.EthernetInterface) error {
+	eth.DisableEtagMatch(c.disableEtagMatch)
+
+	if err := eth.Update(); err != nil {
+		return fmt.Errorf("%w: interface %s: %w", bmclibErrs.ErrManagerEthernetInterfaceSet, eth.ID, err)
+	}
+
+	return nil
 }
 
 // managerNetworkProtocol returns the NetworkProtocol resource of the first manager that links one,

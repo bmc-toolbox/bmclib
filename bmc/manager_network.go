@@ -3,6 +3,7 @@ package bmc
 import (
 	"context"
 	"fmt"
+	"net/netip"
 
 	"github.com/hashicorp/go-multierror"
 	"github.com/pkg/errors"
@@ -365,4 +366,118 @@ func SetManagerNTPServersFromInterfaces(ctx context.Context, generic []interface
 	}
 
 	return setManagerNTPServers(ctx, implementations, servers)
+}
+
+// ManagerEthernetInterfaceUpdate is a set of changes to an ethernet interface of the manager. A
+// nil field is left as it is on the BMC; every field that is set is written in one request, so
+// properties that depend on each other change together.
+type ManagerEthernetInterfaceUpdate struct {
+	// HostName is the host name of the interface. It must not be empty.
+	//
+	// The BMC may announce the new name through DHCP and DNS; a certificate issued for the old
+	// name stops matching.
+	HostName *string
+	// StaticNameServers replaces the static name server list, in the given order; a pointer to an
+	// empty list clears it. Name servers the BMC obtains through DHCP are not affected. An address
+	// must be specified and carry no zone; an IPv4-mapped IPv6 address is written as IPv4.
+	StaticNameServers *[]netip.Addr
+}
+
+// Validate reports why the update cannot be sent to a BMC: nothing is set in it, or a value that
+// is set is not usable.
+func (u ManagerEthernetInterfaceUpdate) Validate() error {
+	if u.HostName == nil && u.StaticNameServers == nil {
+		return errors.New("the update sets no property")
+	}
+
+	if u.HostName != nil && *u.HostName == "" {
+		return errors.New("host name is empty")
+	}
+
+	if u.StaticNameServers != nil {
+		for i, server := range *u.StaticNameServers {
+			if !server.IsValid() || server.Zone() != "" || server.Unmap().IsUnspecified() {
+				return fmt.Errorf("name server %d is not a valid address", i)
+			}
+		}
+	}
+
+	return nil
+}
+
+// ManagerEthernetInterfaceUpdater updates an ethernet interface of the manager.
+type ManagerEthernetInterfaceUpdater interface {
+	// UpdateManagerEthernetInterface applies the update to the manager ethernet interface with the
+	// given resource ID, as reported in ManagerEthernetInterface.ID.
+	UpdateManagerEthernetInterface(ctx context.Context, id string, update ManagerEthernetInterfaceUpdate) (err error)
+}
+
+type managerEthernetInterfaceUpdaterProvider struct {
+	name string
+	ManagerEthernetInterfaceUpdater
+}
+
+func updateManagerEthernetInterface(ctx context.Context, generic []managerEthernetInterfaceUpdaterProvider, id string, update ManagerEthernetInterfaceUpdate) (metadata Metadata, err error) {
+	metadata = newMetadata()
+Loop:
+	for _, elem := range generic {
+		if elem.ManagerEthernetInterfaceUpdater == nil {
+			continue
+		}
+		select {
+		case <-ctx.Done():
+			err = multierror.Append(err, ctx.Err())
+			break Loop
+		default:
+			metadata.ProvidersAttempted = append(metadata.ProvidersAttempted, elem.name)
+			vErr := elem.UpdateManagerEthernetInterface(ctx, id, update)
+			if vErr != nil {
+				err = multierror.Append(err, errors.WithMessagef(vErr, "provider: %v", elem.name))
+				continue
+			}
+			metadata.SuccessfulProvider = elem.name
+			return metadata, nil
+		}
+	}
+
+	return metadata, multierror.Append(err, errors.New("failure to update manager ethernet interface"))
+}
+
+// UpdateManagerEthernetInterfaceFromInterfaces identifies implementations of the
+// ManagerEthernetInterfaceUpdater interface and passes them to the
+// updateManagerEthernetInterface() wrapper.
+//
+// An empty ID or an update that does not validate is refused here, before any provider is tried:
+// the input is no better for the next provider.
+func UpdateManagerEthernetInterfaceFromInterfaces(ctx context.Context, generic []interface{}, id string, update ManagerEthernetInterfaceUpdate) (metadata Metadata, err error) {
+	if id == "" {
+		return metadata, fmt.Errorf("%w: ID is empty", bmclibErrs.ErrManagerEthernetInterfaceNotFound)
+	}
+	if err := update.Validate(); err != nil {
+		return metadata, errors.WithMessagef(err, "interface %s", id)
+	}
+
+	implementations := make([]managerEthernetInterfaceUpdaterProvider, 0)
+	for _, elem := range generic {
+		temp := managerEthernetInterfaceUpdaterProvider{name: getProviderName(elem)}
+		switch p := elem.(type) {
+		case ManagerEthernetInterfaceUpdater:
+			temp.ManagerEthernetInterfaceUpdater = p
+			implementations = append(implementations, temp)
+		default:
+			e := fmt.Sprintf("not a ManagerEthernetInterfaceUpdater implementation: %T", p)
+			err = multierror.Append(err, errors.New(e))
+		}
+	}
+	if len(implementations) == 0 {
+		return metadata, multierror.Append(
+			err,
+			errors.Wrap(
+				bmclibErrs.ErrProviderImplementation,
+				"no ManagerEthernetInterfaceUpdater implementations found",
+			),
+		)
+	}
+
+	return updateManagerEthernetInterface(ctx, implementations, id, update)
 }

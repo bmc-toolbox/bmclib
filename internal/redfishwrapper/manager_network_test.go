@@ -5,9 +5,11 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"net/url"
 	"testing"
 
+	"github.com/stmcginnis/gofish/schemas"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -488,4 +490,356 @@ func TestSetManagerNTPServersNoResource(t *testing.T) {
 
 	err := client.SetManagerNTPServers(context.Background(), []string{"10.0.0.1"})
 	assert.ErrorIs(t, err, bmclibErrs.ErrManagerNetworkProtocolNotFound)
+}
+
+// ethernetInterfacePatch is a PATCH request received by the EthernetInterface handler.
+type ethernetInterfacePatch struct {
+	body    string
+	ifMatch string
+}
+
+// newDellEthernetInterfaceMux serves the Dell EthernetInterfaces collection and its NIC.1 member,
+// recording PATCH requests to the member and answering them with the given status. A non-empty
+// etag is returned in the ETag header of the member.
+func newDellEthernetInterfaceMux(t *testing.T, patches *[]ethernetInterfacePatch, patchStatus int, etag string) *http.ServeMux {
+	t.Helper()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc(dellEthernetInterfacesPath, endpointFunc(t, "dell/ethernetinterfaces.json"))
+	mux.HandleFunc(dellEthernetInterfacePath, func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			if etag != "" {
+				w.Header().Set("ETag", etag)
+			}
+			_, _ = w.Write(mustReadFile(t, "dell/ethernetinterface_nic_1.json"))
+		case http.MethodPatch:
+			body, err := io.ReadAll(r.Body)
+			require.NoError(t, err)
+			*patches = append(*patches, ethernetInterfacePatch{body: string(body), ifMatch: r.Header.Get("If-Match")})
+			w.WriteHeader(patchStatus)
+			if patchStatus >= http.StatusBadRequest {
+				_, _ = w.Write([]byte(`{"error":{"message":"The value is not valid for the property"}}`))
+			}
+		default:
+			w.WriteHeader(http.StatusMethodNotAllowed)
+		}
+	})
+
+	return mux
+}
+
+func ptr[T any](v T) *T { return &v }
+
+func nameServers(servers ...string) *[]netip.Addr {
+	out := make([]netip.Addr, 0, len(servers))
+	for _, s := range servers {
+		out = append(out, netip.MustParseAddr(s))
+	}
+
+	return &out
+}
+
+func TestUpdateManagerEthernetInterface(t *testing.T) {
+	// The fixture reports HostName "idrac-7XK9Q33" and StaticNameServers 10.0.0.2, 10.0.0.3.
+	testCases := []struct {
+		name   string
+		update bmc.ManagerEthernetInterfaceUpdate
+		// want is the PATCH body; empty when no request must be sent.
+		want string
+	}{
+		{
+			name:   "host name",
+			update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07")},
+			want:   `{"HostName":"bmc-r12-u07"}`,
+		},
+		{
+			name:   "name servers, IPv4 and IPv6",
+			update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("10.0.0.9", "2001:db8::53")},
+			want:   `{"StaticNameServers":["10.0.0.9","2001:db8::53"]}`,
+		},
+		{
+			name:   "name servers, order is kept",
+			update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("10.0.0.3", "10.0.0.2")},
+			want:   `{"StaticNameServers":["10.0.0.3","10.0.0.2"]}`,
+		},
+		{
+			name:   "IPv4-mapped address is sent as IPv4",
+			update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("::ffff:10.0.0.9")},
+			want:   `{"StaticNameServers":["10.0.0.9"]}`,
+		},
+		{
+			name:   "empty list clears",
+			update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: &[]netip.Addr{}},
+			want:   `{"StaticNameServers":[]}`,
+		},
+		{
+			name:   "host name and name servers travel in one request",
+			update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), StaticNameServers: nameServers("10.0.0.9")},
+			want:   `{"HostName":"bmc-r12-u07","StaticNameServers":["10.0.0.9"]}`,
+		},
+		{
+			name:   "only what differs is sent",
+			update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), StaticNameServers: nameServers("10.0.0.2", "10.0.0.3")},
+			want:   `{"HostName":"bmc-r12-u07"}`,
+		},
+		{
+			name:   "host name the interface already has",
+			update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("idrac-7XK9Q33")},
+		},
+		{
+			name:   "name servers the interface already has",
+			update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("10.0.0.2", "10.0.0.3")},
+		},
+		{
+			name:   "IPv4-mapped form of the name servers the interface already has",
+			update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("::ffff:10.0.0.2", "::ffff:10.0.0.3")},
+		},
+	}
+
+	for _, tt := range testCases {
+		t.Run(tt.name, func(t *testing.T) {
+			var patches []ethernetInterfacePatch
+			mux := newDellEthernetInterfaceMux(t, &patches, http.StatusOK, "")
+			client := newDellManagerNetworkClient(t, mux, endpointFunc(t, "dell/manager.idrac.embedded.1.json"))
+
+			require.NoError(t, client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", tt.update))
+
+			if tt.want == "" {
+				assert.Empty(t, patches, "an update that changes nothing must not be written")
+				return
+			}
+
+			require.Len(t, patches, 1, "expected one PATCH of the EthernetInterface resource")
+			assert.JSONEq(t, tt.want, patches[0].body)
+			assert.Empty(t, patches[0].ifMatch, "the fixture carries no ETag")
+		})
+	}
+}
+
+// Clearing a static name server list that is already empty sends nothing, however the BMC reports
+// the empty list: a BMC without the property may refuse a PATCH that names it.
+func TestUpdateManagerEthernetInterfaceClearEmptyNameServers(t *testing.T) {
+	testCases := []struct {
+		name     string
+		property string
+	}{
+		{name: "property omitted", property: ""},
+		{name: "property is null", property: `, "StaticNameServers": null`},
+		{name: "property is an empty list", property: `, "StaticNameServers": []`},
+	}
+
+	for _, tt := range testCases {
+		t.Run(tt.name, func(t *testing.T) {
+			var patches []ethernetInterfacePatch
+			mux := http.NewServeMux()
+			mux.HandleFunc(dellEthernetInterfacesPath, endpointFunc(t, "dell/ethernetinterfaces.json"))
+			mux.HandleFunc(dellEthernetInterfacePath, func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodPatch {
+					body, err := io.ReadAll(r.Body)
+					require.NoError(t, err)
+					patches = append(patches, ethernetInterfacePatch{body: string(body)})
+					return
+				}
+				_, _ = w.Write([]byte(`{"@odata.id": "` + dellEthernetInterfacePath + `", "Id": "NIC.1", "HostName": "idrac-7XK9Q33"` + tt.property + `}`))
+			})
+			client := newDellManagerNetworkClient(t, mux, endpointFunc(t, "dell/manager.idrac.embedded.1.json"))
+
+			for _, servers := range []*[]netip.Addr{{}, ptr([]netip.Addr(nil))} {
+				update := bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: servers}
+				require.NoError(t, client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", update))
+			}
+			assert.Empty(t, patches, "clearing an empty list must not be written")
+
+			// Setting a list on such an interface is still written.
+			update := bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("10.0.0.9")}
+			require.NoError(t, client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", update))
+			require.Len(t, patches, 1)
+			assert.JSONEq(t, `{"StaticNameServers":["10.0.0.9"]}`, patches[0].body)
+		})
+	}
+}
+
+func TestUpdateManagerEthernetInterfaceRefused(t *testing.T) {
+	hostName := bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07")}
+	testCases := []struct {
+		name   string
+		id     string
+		update bmc.ManagerEthernetInterfaceUpdate
+		errIs  error
+		errMsg string
+	}{
+		{name: "unknown interface", id: "eth9", update: hostName, errIs: bmclibErrs.ErrManagerEthernetInterfaceNotFound},
+		{name: "interface ID is case sensitive", id: "nic.1", update: hostName, errIs: bmclibErrs.ErrManagerEthernetInterfaceNotFound},
+		{name: "nothing set", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{}, errMsg: "interface NIC.1: the update sets no property"},
+		{name: "empty host name", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("")}, errMsg: "host name is empty"},
+		{name: "zero address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: &[]netip.Addr{netip.MustParseAddr("10.0.0.9"), {}}}, errMsg: "name server 1 is not a valid address"},
+		{name: "zoned IPv6 address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("fe80::1%eth0")}, errMsg: "name server 0 is not a valid address"},
+		{name: "unspecified IPv4 address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("0.0.0.0")}, errMsg: "name server 0 is not a valid address"},
+		{name: "unspecified IPv6 address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("::")}, errMsg: "name server 0 is not a valid address"},
+		{name: "a valid host name does not carry a bad address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), StaticNameServers: nameServers("::")}, errMsg: "name server 0 is not a valid address"},
+	}
+
+	for _, tt := range testCases {
+		t.Run(tt.name, func(t *testing.T) {
+			var patches []ethernetInterfacePatch
+			mux := newDellEthernetInterfaceMux(t, &patches, http.StatusOK, "")
+			client := newDellManagerNetworkClient(t, mux, endpointFunc(t, "dell/manager.idrac.embedded.1.json"))
+
+			err := client.UpdateManagerEthernetInterface(context.Background(), tt.id, tt.update)
+			require.Error(t, err)
+			if tt.errIs != nil {
+				assert.ErrorIs(t, err, tt.errIs)
+			}
+			if tt.errMsg != "" {
+				assert.ErrorContains(t, err, tt.errMsg)
+			}
+			assert.Empty(t, patches, "a refused change must not reach the BMC")
+		})
+	}
+}
+
+// Input that cannot be sent is refused before the BMC is asked for anything.
+func TestUpdateManagerEthernetInterfaceInvalidInputSendsNoRequest(t *testing.T) {
+	root := ethernetManagersMockup(t, []mockupManager{{id: "BMC", managerType: "BMC", forServers: []string{"1"}}}, map[string][]string{"BMC": {"eth0"}})
+	client, mockup := newMockupClient(t, root)
+	before := len(mockup.Requests())
+
+	err := client.UpdateManagerEthernetInterface(context.Background(), "", bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07")})
+	assert.ErrorIs(t, err, bmclibErrs.ErrManagerEthernetInterfaceNotFound)
+	assert.ErrorContains(t, err, "ID is empty")
+
+	err = client.UpdateManagerEthernetInterface(context.Background(), "eth0", bmc.ManagerEthernetInterfaceUpdate{})
+	assert.ErrorContains(t, err, "the update sets no property")
+
+	assert.Len(t, mockup.Requests(), before, "no request must be made for input that cannot be sent")
+}
+
+func TestUpdateManagerEthernetInterfaceIfMatch(t *testing.T) {
+	update := bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07")}
+
+	t.Run("resource ETag is sent", func(t *testing.T) {
+		var patches []ethernetInterfacePatch
+		mux := newDellEthernetInterfaceMux(t, &patches, http.StatusOK, `W/"3c9e"`)
+		client := newDellManagerNetworkClient(t, mux, endpointFunc(t, "dell/manager.idrac.embedded.1.json"))
+
+		require.NoError(t, client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", update))
+		require.Len(t, patches, 1)
+		assert.Equal(t, `W/"3c9e"`, patches[0].ifMatch)
+	})
+
+	t.Run("ETag matching disabled", func(t *testing.T) {
+		var patches []ethernetInterfacePatch
+		mux := newDellEthernetInterfaceMux(t, &patches, http.StatusOK, `W/"3c9e"`)
+		client := newDellManagerNetworkClient(t, mux, endpointFunc(t, "dell/manager.idrac.embedded.1.json"))
+		client.disableEtagMatch = true
+
+		require.NoError(t, client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", update))
+		require.Len(t, patches, 1)
+		assert.Empty(t, patches[0].ifMatch)
+	})
+}
+
+// A rejection carries both the bmclib error and the gofish one, with the status and the BMC's
+// message.
+func TestUpdateManagerEthernetInterfaceRejected(t *testing.T) {
+	var patches []ethernetInterfacePatch
+	mux := newDellEthernetInterfaceMux(t, &patches, http.StatusBadRequest, "")
+	client := newDellManagerNetworkClient(t, mux, endpointFunc(t, "dell/manager.idrac.embedded.1.json"))
+
+	err := client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc r12")})
+	assert.ErrorIs(t, err, bmclibErrs.ErrManagerEthernetInterfaceSet)
+	assert.ErrorContains(t, err, "The value is not valid for the property")
+
+	var redfishErr *schemas.Error
+	require.ErrorAs(t, err, &redfishErr)
+	assert.Equal(t, http.StatusBadRequest, redfishErr.HTTPReturnedStatusCode)
+}
+
+func TestUpdateManagerEthernetInterfaceNoCollection(t *testing.T) {
+	// A BMC without an EthernetInterfaces link.
+	client := newDellManagerNetworkClient(t, http.NewServeMux(), func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"@odata.id": "` + dellManagerPath + `", "Id": "iDRAC.Embedded.1", "Name": "Manager", "ManagerType": "BMC"}`))
+	})
+
+	err := client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07")})
+	assert.ErrorIs(t, err, bmclibErrs.ErrManagerEthernetInterfacesNotFound)
+}
+
+// A write goes to the BMC that manages the selected system, wherever it stands in the manager
+// collection, and is refused when there is none.
+func TestUpdateManagerEthernetInterfaceManagerSelection(t *testing.T) {
+	update := bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07")}
+
+	testCases := []struct {
+		name     string
+		managers []mockupManager
+		members  map[string][]string
+		// want is the path of the PATCH; empty when the write must be refused.
+		want  string
+		errIs error
+	}{
+		{
+			name: "enclosure manager listed before the BMC",
+			managers: []mockupManager{
+				{id: "CMC", managerType: "EnclosureManager", forServers: []string{"1"}},
+				{id: "BMC", managerType: "BMC", forServers: []string{"1"}},
+			},
+			members: map[string][]string{"CMC": {"eth0"}, "BMC": {"eth0"}},
+			want:    "/redfish/v1/Managers/BMC/EthernetInterfaces/eth0",
+		},
+		{
+			name:     "single BMC without ManagerForServers",
+			managers: []mockupManager{{id: "1", managerType: "BMC"}},
+			members:  map[string][]string{"1": {"eth0"}},
+			want:     "/redfish/v1/Managers/1/EthernetInterfaces/eth0",
+		},
+		{
+			name:     "single manager that is not a BMC",
+			managers: []mockupManager{{id: "CMC", managerType: "EnclosureManager", forServers: []string{"1"}}},
+			members:  map[string][]string{"CMC": {"eth0"}},
+			errIs:    bmclibErrs.ErrManagerEthernetInterfacesNotFound,
+		},
+		{
+			name:     "single manager that reports no type",
+			managers: []mockupManager{{id: "1", forServers: []string{"1"}}},
+			members:  map[string][]string{"1": {"eth0"}},
+			errIs:    bmclibErrs.ErrManagerEthernetInterfacesNotFound,
+		},
+		{
+			name: "the BMC does not manage the system",
+			managers: []mockupManager{
+				{id: "CMC", managerType: "EnclosureManager", forServers: []string{"1"}},
+				{id: "BMC", managerType: "BMC"},
+			},
+			members: map[string][]string{"CMC": {"eth0"}, "BMC": {"eth0"}},
+			errIs:   bmclibErrs.ErrManagerEthernetInterfacesNotFound,
+		},
+		{
+			name:     "BMC with an empty collection",
+			managers: []mockupManager{{id: "BMC", managerType: "BMC", forServers: []string{"1"}}},
+			errIs:    bmclibErrs.ErrManagerEthernetInterfacesNotFound,
+		},
+	}
+
+	for _, tt := range testCases {
+		t.Run(tt.name, func(t *testing.T) {
+			client, mockup := newMockupClient(t, ethernetManagersMockup(t, tt.managers, tt.members))
+
+			err := client.UpdateManagerEthernetInterface(context.Background(), "eth0", update)
+
+			if tt.want == "" {
+				assert.ErrorIs(t, err, tt.errIs)
+				assert.Empty(t, mockup.writes(), "a refused change must not reach any manager")
+				return
+			}
+
+			require.NoError(t, err)
+			writes := mockup.writes()
+			require.Len(t, writes, 1)
+			assert.Equal(t, http.MethodPatch, writes[0].Method)
+			assert.Equal(t, tt.want, writes[0].Path)
+			assert.JSONEq(t, `{"HostName":"bmc-r12-u07"}`, writes[0].Body)
+		})
+	}
 }

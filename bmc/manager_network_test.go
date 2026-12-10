@@ -2,10 +2,14 @@ package bmc
 
 import (
 	"context"
+	"net/netip"
 	"testing"
 
 	"github.com/pkg/errors"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	bmclibErrs "github.com/bmc-toolbox/bmclib/v2/errors"
 )
 
 type mockManagerEthernetInterfacesGetter struct {
@@ -247,6 +251,143 @@ func TestSetManagerNTPServersFromInterfaces(t *testing.T) {
 			} else {
 				assert.ErrorContains(t, err, tt.errMsg)
 			}
+		})
+	}
+}
+
+type mockManagerEthernetInterfaceUpdater struct {
+	err   error
+	calls int
+}
+
+func (m *mockManagerEthernetInterfaceUpdater) UpdateManagerEthernetInterface(ctx context.Context, _ string, _ ManagerEthernetInterfaceUpdate) error {
+	m.calls++
+
+	return m.err
+}
+
+func (m *mockManagerEthernetInterfaceUpdater) Name() string {
+	return "mock"
+}
+
+func TestManagerEthernetInterfaceUpdateValidate(t *testing.T) {
+	hostName, empty := "bmc-r12-u07", ""
+	addrs := func(s ...string) *[]netip.Addr {
+		out := make([]netip.Addr, 0, len(s))
+		for _, a := range s {
+			out = append(out, netip.MustParseAddr(a))
+		}
+
+		return &out
+	}
+
+	testCases := []struct {
+		name   string
+		update ManagerEthernetInterfaceUpdate
+		errMsg string
+	}{
+		{name: "host name", update: ManagerEthernetInterfaceUpdate{HostName: &hostName}},
+		{name: "name servers", update: ManagerEthernetInterfaceUpdate{StaticNameServers: addrs("10.0.0.2", "2001:db8::53")}},
+		{name: "empty list clears", update: ManagerEthernetInterfaceUpdate{StaticNameServers: &[]netip.Addr{}}},
+		{name: "IPv4-mapped address", update: ManagerEthernetInterfaceUpdate{StaticNameServers: addrs("::ffff:10.0.0.2")}},
+		{name: "both", update: ManagerEthernetInterfaceUpdate{HostName: &hostName, StaticNameServers: addrs("10.0.0.2")}},
+		{name: "nothing set", update: ManagerEthernetInterfaceUpdate{}, errMsg: "the update sets no property"},
+		{name: "empty host name", update: ManagerEthernetInterfaceUpdate{HostName: &empty}, errMsg: "host name is empty"},
+		{name: "zero address", update: ManagerEthernetInterfaceUpdate{StaticNameServers: &[]netip.Addr{netip.MustParseAddr("10.0.0.2"), {}}}, errMsg: "name server 1 is not a valid address"},
+		{name: "zoned address", update: ManagerEthernetInterfaceUpdate{StaticNameServers: addrs("fe80::1%eth0")}, errMsg: "name server 0 is not a valid address"},
+		{name: "unspecified IPv4", update: ManagerEthernetInterfaceUpdate{StaticNameServers: addrs("0.0.0.0")}, errMsg: "name server 0 is not a valid address"},
+		{name: "unspecified IPv6", update: ManagerEthernetInterfaceUpdate{StaticNameServers: addrs("::")}, errMsg: "name server 0 is not a valid address"},
+		{name: "unspecified IPv4-mapped IPv6", update: ManagerEthernetInterfaceUpdate{StaticNameServers: addrs("::ffff:0.0.0.0")}, errMsg: "name server 0 is not a valid address"},
+		{name: "valid host name, bad address", update: ManagerEthernetInterfaceUpdate{HostName: &hostName, StaticNameServers: addrs("::")}, errMsg: "name server 0 is not a valid address"},
+	}
+
+	for _, tt := range testCases {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.update.Validate()
+			if tt.errMsg == "" {
+				assert.NoError(t, err)
+			} else {
+				assert.ErrorContains(t, err, tt.errMsg)
+			}
+		})
+	}
+}
+
+func TestUpdateManagerEthernetInterfaceFromInterfaces(t *testing.T) {
+	hostName := "bmc-r12-u07"
+	update := ManagerEthernetInterfaceUpdate{HostName: &hostName}
+
+	testCases := []struct {
+		name    string
+		generic []interface{}
+		errMsg  string
+	}{
+		{
+			name:    "success",
+			generic: []interface{}{&mockManagerEthernetInterfaceUpdater{}},
+		},
+		{
+			name:    "not an implementation",
+			generic: []interface{}{"foo"},
+			errMsg:  "no ManagerEthernetInterfaceUpdater implementations found",
+		},
+		{
+			name:    "no implementations",
+			generic: []interface{}{},
+			errMsg:  "no ManagerEthernetInterfaceUpdater implementations found",
+		},
+		{
+			name:    "error from updater",
+			generic: []interface{}{&mockManagerEthernetInterfaceUpdater{err: errors.New("foobar")}},
+			errMsg:  "foobar",
+		},
+	}
+
+	for _, tt := range testCases {
+		t.Run(tt.name, func(t *testing.T) {
+			metadata, err := UpdateManagerEthernetInterfaceFromInterfaces(context.Background(), tt.generic, "NIC.1", update)
+
+			if tt.errMsg == "" {
+				assert.NoError(t, err)
+				assert.Equal(t, "mock", metadata.SuccessfulProvider)
+			} else {
+				assert.ErrorContains(t, err, tt.errMsg)
+			}
+		})
+	}
+}
+
+// Invalid input is refused once, before any provider is tried.
+func TestUpdateManagerEthernetInterfaceFromInterfacesInvalidInput(t *testing.T) {
+	hostName, empty := "bmc-r12-u07", ""
+
+	testCases := []struct {
+		name   string
+		id     string
+		update ManagerEthernetInterfaceUpdate
+		errIs  error
+		errMsg string
+	}{
+		{name: "empty interface ID", id: "", update: ManagerEthernetInterfaceUpdate{HostName: &hostName}, errIs: bmclibErrs.ErrManagerEthernetInterfaceNotFound},
+		{name: "nothing set", id: "NIC.1", update: ManagerEthernetInterfaceUpdate{}, errMsg: "interface NIC.1: the update sets no property"},
+		{name: "empty host name", id: "NIC.1", update: ManagerEthernetInterfaceUpdate{HostName: &empty}, errMsg: "interface NIC.1: host name is empty"},
+		{name: "zoned address", id: "NIC.1", update: ManagerEthernetInterfaceUpdate{StaticNameServers: &[]netip.Addr{netip.MustParseAddr("fe80::1%eth0")}}, errMsg: "name server 0 is not a valid address"},
+	}
+
+	for _, tt := range testCases {
+		t.Run(tt.name, func(t *testing.T) {
+			first, second := &mockManagerEthernetInterfaceUpdater{}, &mockManagerEthernetInterfaceUpdater{}
+
+			metadata, err := UpdateManagerEthernetInterfaceFromInterfaces(context.Background(), []interface{}{first, second}, tt.id, tt.update)
+			require.Error(t, err)
+			if tt.errIs != nil {
+				assert.ErrorIs(t, err, tt.errIs)
+			}
+			if tt.errMsg != "" {
+				assert.ErrorContains(t, err, tt.errMsg)
+			}
+			assert.Zero(t, first.calls+second.calls, "no provider must be tried with invalid input")
+			assert.Empty(t, metadata.ProvidersAttempted)
 		})
 	}
 }
