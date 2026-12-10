@@ -190,6 +190,13 @@ func WithDellRedfishUseBasicAuth(useBasicAuth bool) Option {
 	}
 }
 
+// WithDellRedfishEtagMatchDisabled disables use of ETag matching by the Dell redfish provider.
+func WithDellRedfishEtagMatchDisabled(d bool) Option {
+	return func(args *Client) {
+		args.providerConfig.dell.DisableEtagMatch = d
+	}
+}
+
 // WithLenovoPort sets the port for the Lenovo XCC (redfish) provider.
 func WithLenovoPort(port string) Option {
 	return func(args *Client) {
