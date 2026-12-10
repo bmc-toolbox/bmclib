@@ -110,6 +110,94 @@ func TestGetManagerEthernetInterfacesNotFound(t *testing.T) {
 	assert.ErrorIs(t, err, bmclibErrs.ErrManagerNetworkProtocolNotFound)
 }
 
+// ethernetManagersMockup builds a mockup with one system and the given managers, in order. Each
+// manager links an EthernetInterfaces collection with the given member IDs; every member reports
+// the host name "old-name" and no StaticNameServers.
+func ethernetManagersMockup(t *testing.T, managers []mockupManager, members map[string][]string) string {
+	t.Helper()
+
+	resources := map[string]string{
+		"redfish/v1": mustJSON(t, map[string]any{
+			"@odata.id":      "/redfish/v1",
+			"RedfishVersion": "1.17.0",
+			"Systems":        map[string]string{"@odata.id": "/redfish/v1/Systems"},
+			"Managers":       map[string]string{"@odata.id": "/redfish/v1/Managers"},
+		}),
+		"redfish/v1/Systems": mustJSON(t, map[string]any{
+			"@odata.id": "/redfish/v1/Systems",
+			"Members":   links("Systems", []string{"1"}),
+		}),
+		"redfish/v1/Systems/1": mustJSON(t, map[string]any{
+			"@odata.id": "/redfish/v1/Systems/1",
+			"Id":        "1",
+			"Name":      "1",
+		}),
+	}
+
+	managerIDs := make([]string, 0, len(managers))
+	for _, m := range managers {
+		managerIDs = append(managerIDs, m.id)
+
+		base := "redfish/v1/Managers/" + m.id
+		manager := map[string]any{
+			"@odata.id":          "/" + base,
+			"Id":                 m.id,
+			"Name":               m.id,
+			"Links":              map[string]any{"ManagerForServers": links("Systems", m.forServers)},
+			"EthernetInterfaces": map[string]string{"@odata.id": "/" + base + "/EthernetInterfaces"},
+		}
+		if m.managerType != "" {
+			manager["ManagerType"] = m.managerType
+		}
+		resources[base] = mustJSON(t, manager)
+
+		memberLinks := make([]map[string]string, 0, len(members[m.id]))
+		for _, id := range members[m.id] {
+			memberPath := base + "/EthernetInterfaces/" + id
+			memberLinks = append(memberLinks, map[string]string{"@odata.id": "/" + memberPath})
+			resources[memberPath] = mustJSON(t, map[string]any{
+				"@odata.id": "/" + memberPath,
+				"Id":        id,
+				"HostName":  "old-name",
+			})
+		}
+		resources[base+"/EthernetInterfaces"] = mustJSON(t, map[string]any{
+			"@odata.id": "/" + base + "/EthernetInterfaces",
+			"Members":   memberLinks,
+		})
+	}
+
+	resources["redfish/v1/Managers"] = mustJSON(t, map[string]any{
+		"@odata.id": "/redfish/v1/Managers",
+		"Members":   links("Managers", managerIDs),
+	})
+
+	return writeMockup(t, resources)
+}
+
+func TestGetManagerEthernetInterfacesEmptyCollectionSkipped(t *testing.T) {
+	t.Run("the next manager with members is read", func(t *testing.T) {
+		root := ethernetManagersMockup(t,
+			[]mockupManager{{id: "CMC", managerType: "EnclosureManager"}, {id: "BMC", managerType: "BMC", forServers: []string{"1"}}},
+			map[string][]string{"BMC": {"eth0"}},
+		)
+		client, _ := newMockupClient(t, root)
+
+		interfaces, err := client.GetManagerEthernetInterfaces(context.Background())
+		require.NoError(t, err)
+		require.Len(t, interfaces, 1)
+		assert.Equal(t, "eth0", interfaces[0].ID)
+	})
+
+	t.Run("no manager has members", func(t *testing.T) {
+		root := ethernetManagersMockup(t, []mockupManager{{id: "BMC", managerType: "BMC", forServers: []string{"1"}}}, nil)
+		client, _ := newMockupClient(t, root)
+
+		_, err := client.GetManagerEthernetInterfaces(context.Background())
+		assert.ErrorIs(t, err, bmclibErrs.ErrManagerEthernetInterfacesNotFound)
+	})
+}
+
 func TestGetManagerNetworkLinkNotFound(t *testing.T) {
 	// A manager that advertises NetworkProtocol but answers 404 is skipped; a 404 on the
 	// EthernetInterfaces collection is a collection failure and is returned.

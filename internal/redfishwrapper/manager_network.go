@@ -11,9 +11,9 @@ import (
 	bmclibErrs "github.com/bmc-toolbox/bmclib/v2/errors"
 )
 
-// GetManagerEthernetInterfaces returns the ethernet interfaces of the first manager that links an
-// EthernetInterfaces collection. Errors raised while collecting, including a collection or member
-// the BMC advertises but does not serve, are returned to the caller.
+// GetManagerEthernetInterfaces returns the ethernet interfaces of the first manager whose
+// EthernetInterfaces collection has members. Errors raised while collecting, including a collection
+// or member the BMC advertises but does not serve, are returned to the caller.
 func (c *Client) GetManagerEthernetInterfaces(ctx context.Context) ([]bmc.ManagerEthernetInterface, error) {
 	members, _, err := c.managerEthernetInterfaces(ctx)
 	if err != nil {
@@ -100,9 +100,9 @@ func (c *Client) SetManagerNTPServers(ctx context.Context, servers []string) err
 	})
 }
 
-// managerEthernetInterfaces returns the EthernetInterface resources of the first manager that links
-// an EthernetInterfaces collection, with the ID of that manager. A manager without the link is
-// skipped; an error raised while collecting is returned.
+// managerEthernetInterfaces returns the EthernetInterface resources of the first manager whose
+// EthernetInterfaces collection has members, with the ID of that manager. A manager without the
+// link, or with an empty collection, is skipped; an error raised while collecting is returned.
 func (c *Client) managerEthernetInterfaces(ctx context.Context) ([]*schemas.EthernetInterface, string, error) {
 	managers, err := c.Managers(ctx)
 	if err != nil {
@@ -118,9 +118,6 @@ func (c *Client) managerEthernetInterfaces(ctx context.Context) ([]*schemas.Ethe
 		if err != nil {
 			return nil, "", fmt.Errorf("manager %s EthernetInterfaces: %w", m.ID, err)
 		}
-		if members == nil {
-			continue
-		}
 
 		interfaces := make([]*schemas.EthernetInterface, 0, len(members))
 		for _, member := range members {
@@ -128,6 +125,9 @@ func (c *Client) managerEthernetInterfaces(ctx context.Context) ([]*schemas.Ethe
 				continue
 			}
 			interfaces = append(interfaces, member)
+		}
+		if len(interfaces) == 0 {
+			continue
 		}
 
 		return interfaces, m.ID, nil
