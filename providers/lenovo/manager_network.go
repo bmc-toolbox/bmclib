@@ -12,6 +12,7 @@ var (
 	_ bmc.ManagerNetworkProtocolGetter    = (*Conn)(nil)
 	_ bmc.ManagerNetworkServiceSetter     = (*Conn)(nil)
 	_ bmc.ManagerNTPServersSetter         = (*Conn)(nil)
+	_ bmc.ManagerEthernetInterfaceUpdater = (*Conn)(nil)
 )
 
 // GetManagerEthernetInterfaces returns the XCC ethernet interfaces.
@@ -42,4 +43,12 @@ func (c *Conn) SetManagerNetworkService(ctx context.Context, service bmc.Manager
 // Implements bmc.ManagerNTPServersSetter.
 func (c *Conn) SetManagerNTPServers(ctx context.Context, servers []string) (err error) {
 	return c.redfishwrapper.SetManagerNTPServers(ctx, servers)
+}
+
+// UpdateManagerEthernetInterface applies the update to the XCC ethernet interface with the given
+// ID; the properties set in it are written in one request.
+//
+// Implements bmc.ManagerEthernetInterfaceUpdater.
+func (c *Conn) UpdateManagerEthernetInterface(ctx context.Context, id string, update bmc.ManagerEthernetInterfaceUpdate) (err error) {
+	return c.redfishwrapper.UpdateManagerEthernetInterface(ctx, id, update)
 }
