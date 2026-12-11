@@ -7,14 +7,18 @@
 //	manager-network -host ... -set-service SSH -enabled=true -port 2222
 //	manager-network -host ... -ntp-servers 10.0.0.1,10.0.0.2
 //
-// With -interface and -set-hostname or -set-name-servers it changes that manager ethernet
-// interface; given together, both properties are sent in one update:
+// With -interface and -set-hostname, -set-name-servers, -set-dhcpv4, -set-vlan or -vlan-id it
+// changes that manager ethernet interface; given together, the properties are sent in one update:
 //
 //	manager-network -host ... -interface NIC.1 -set-hostname bmc-r12-u07
 //	manager-network -host ... -interface NIC.1 -set-name-servers 10.0.0.2,2001:db8::53
 //	manager-network -host ... -interface NIC.1 -set-hostname bmc-r12-u07 -set-name-servers 10.0.0.2
+//	manager-network -host ... -interface NIC.1 -set-dhcpv4=true
+//	manager-network -host ... -interface NIC.1 -set-vlan=true -vlan-id 285
+//	manager-network -host ... -interface NIC.1 -set-vlan=false
 //
-// Disabling the service this example connects through (HTTPS) cuts it off from the BMC.
+// Disabling the service this example connects through (HTTPS) cuts it off from the BMC, and so
+// can a DHCPv4 or VLAN change on the interface it connects to.
 package main
 
 import (
@@ -46,9 +50,12 @@ func main() {
 	enabled := flag.Bool("enabled", true, "With -set-service: the enabled state to set")
 	port := flag.Int("port", 0, "With -set-service: the port to set; 0 leaves the port as is")
 	ntpServers := flag.String("ntp-servers", "", "Comma separated NTP servers to set; an empty value clears the list")
-	iface := flag.String("interface", "", "With -set-hostname or -set-name-servers: ID of the manager ethernet interface to change, e.g. NIC.1 or eth0")
+	iface := flag.String("interface", "", "ID of the manager ethernet interface to change with the -set-* flags and -vlan-id, e.g. NIC.1 or eth0")
 	setHostName := flag.String("set-hostname", "", "Host name to set on the manager ethernet interface given with -interface")
 	nameServers := flag.String("set-name-servers", "", "Comma separated static DNS server addresses to set on the interface given with -interface; an empty value clears the list")
+	dhcpv4Enabled := flag.Bool("set-dhcpv4", false, "Enable (-set-dhcpv4=true) or disable (-set-dhcpv4=false) DHCPv4 on the interface given with -interface")
+	vlanEnabled := flag.Bool("set-vlan", false, "Enable (-set-vlan=true) or disable (-set-vlan=false) the VLAN of the interface given with -interface")
+	vlanID := flag.Int("vlan-id", 0, "VLAN ID, 1 to 4094, to set on the interface given with -interface")
 
 	flag.Parse()
 
@@ -66,20 +73,26 @@ func main() {
 	clientOpts := []bmclib.Option{bmclib.WithLogger(logger)}
 	client := bmclib.NewClient(*host, *user, *pass, clientOpts...)
 
-	// -ntp-servers "" and -set-name-servers "" clear the list, so the flag being given matters,
-	// not its value
-	setNTPServers, setNameServers := false, false
+	// -ntp-servers "" and -set-name-servers "" clear the list, and -set-dhcpv4=false and
+	// -set-vlan=false are requests too, so the flag being given matters, not its value
+	setNTPServers, setNameServers, setDHCPv4, setVLAN, setVLANID := false, false, false, false, false
 	flag.Visit(func(f *flag.Flag) {
 		switch f.Name {
 		case "ntp-servers":
 			setNTPServers = true
 		case "set-name-servers":
 			setNameServers = true
+		case "set-dhcpv4":
+			setDHCPv4 = true
+		case "set-vlan":
+			setVLAN = true
+		case "vlan-id":
+			setVLANID = true
 		}
 	})
 
-	if (*setHostName != "" || setNameServers) && *iface == "" {
-		l.Fatal("-set-hostname and -set-name-servers require -interface")
+	if (*setHostName != "" || setNameServers || setDHCPv4 || setVLAN || setVLANID) && *iface == "" {
+		l.Fatal("-set-hostname, -set-name-servers, -set-dhcpv4, -set-vlan and -vlan-id require -interface")
 	}
 
 	// The update carries only what was asked for: a nil field is left as it is on the BMC
@@ -102,7 +115,16 @@ func main() {
 		}
 		update.StaticNameServers = &staticNameServers
 	}
-	updateInterface := update.HostName != nil || update.StaticNameServers != nil
+	if setDHCPv4 {
+		update.DHCPv4Enabled = dhcpv4Enabled
+	}
+	if setVLAN {
+		update.VLANEnabled = vlanEnabled
+	}
+	if setVLANID {
+		update.VLANID = vlanID
+	}
+	updateInterface := *iface != "" && update != (bmc.ManagerEthernetInterfaceUpdate{})
 
 	// Filter to providers that can read, and when asked change, the manager network configuration
 	features := []registrar.Feature{
@@ -160,6 +182,15 @@ func main() {
 		if update.StaticNameServers != nil {
 			fmt.Printf("Interface %s: name servers %v requested\n", *iface, *update.StaticNameServers)
 		}
+		if update.DHCPv4Enabled != nil {
+			fmt.Printf("Interface %s: DHCPv4 enabled=%t requested\n", *iface, *update.DHCPv4Enabled)
+		}
+		if update.VLANEnabled != nil {
+			fmt.Printf("Interface %s: VLAN enabled=%t requested\n", *iface, *update.VLANEnabled)
+		}
+		if update.VLANID != nil {
+			fmt.Printf("Interface %s: VLAN ID %d requested\n", *iface, *update.VLANID)
+		}
 	}
 
 	// A BMC may apply the change after answering the request, so what is read back below can
@@ -172,8 +203,8 @@ func main() {
 	fmt.Println("Manager ethernet interfaces:")
 	for i := range interfaces {
 		eth := &interfaces[i]
-		fmt.Printf("  %-8s hostname=%s mac=%s enabled=%t link=%s speed=%s mtu=%s vlan=%s\n",
-			eth.ID, eth.HostName, eth.MACAddress, eth.Enabled, eth.LinkStatus, intOrDash(eth.SpeedMbps), intOrDash(eth.MTUSize), vlan(eth))
+		fmt.Printf("  %-8s hostname=%s mac=%s enabled=%t link=%s speed=%s mtu=%s dhcpv4=%t vlan=%s\n",
+			eth.ID, eth.HostName, eth.MACAddress, eth.Enabled, eth.LinkStatus, intOrDash(eth.SpeedMbps), intOrDash(eth.MTUSize), eth.DHCPv4Enabled, vlan(eth))
 		for _, a := range eth.IPv4Addresses {
 			fmt.Printf("           ipv4 %s/%s gw=%s (%s)\n", a.Address, a.SubnetMask, a.Gateway, a.Origin)
 		}
