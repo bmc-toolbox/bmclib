@@ -13,7 +13,9 @@ Agents can quickly build an understanding of the repository's structure and cont
 
 ### Reviewing Pull Requests
 
-Agents can provide deep and insightful code reviews that go beyond surface-level checks.
+Agents can provide deep and insightful code reviews that go beyond surface-level checks. Follow the detailed review checklist and GitHub feedback conventions in [REVIEW.md](./REVIEW.md) when reviewing pull requests.
+
+*   **Local Pre-PR Self-Review:** When implementing a feature or bug fix, agents should offer to run the [REVIEW.md](./REVIEW.md) checklist locally against the branch diff before opening a PR so the developer can approve addressing findings upfront and reduce PR review back-and-forth.
 
 *   **Pattern and Convention Analysis:** An agent can verify that a PR adheres to established architectural patterns. It can check, for example, that new features are exposed via the generic `bmc` interfaces and that provider-specific logic remains properly encapsulated.
 
