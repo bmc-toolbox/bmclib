@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/http/cookiejar"
 	"net/http/httputil"
 	"net/url"
 	"os"
@@ -20,6 +21,7 @@ import (
 
 	"github.com/bmc-toolbox/common"
 	"github.com/stmcginnis/gofish/schemas"
+	"golang.org/x/net/publicsuffix"
 
 	"github.com/bmc-toolbox/bmclib/v2/bmc"
 	"github.com/bmc-toolbox/bmclib/v2/constants"
@@ -171,12 +173,29 @@ func NewClient(host, user, pass string, log logr.Logger, opts ...Option) *Client
 		opt(defaultConfig)
 	}
 
+	httpClient := defaultConfig.HttpClient
+	if httpClient == nil {
+		httpClient = httpclient.Build(defaultConfig.httpClientSetupFuncs...)
+	} else {
+		for _, setupFunc := range defaultConfig.httpClientSetupFuncs {
+			setupFunc(httpClient)
+		}
+		if httpClient.Jar == nil {
+			// Supermicro's CGI session relies on the SID cookie stored in the jar;
+			// copy the client so we don't mutate the caller's *http.Client.
+			clientCopy := *httpClient
+			jar, _ := cookiejar.New(&cookiejar.Options{PublicSuffixList: publicsuffix.List})
+			clientCopy.Jar = jar
+			httpClient = &clientCopy
+		}
+	}
+
 	serviceClient := newBmcServiceClient(
 		host,
 		defaultConfig.Port,
 		user,
 		pass,
-		httpclient.Build(defaultConfig.httpClientSetupFuncs...),
+		httpClient,
 	)
 
 	return &Client{
@@ -651,9 +670,11 @@ func (c *serviceClient) query(ctx context.Context, endpoint, method string, payl
 	}
 
 	// include session cookie
-	for _, cookie := range c.client.Jar.Cookies(endpointURL) {
-		if cookie.Name == "SID" && cookie.Value != "" {
-			req.AddCookie(cookie)
+	if c.client.Jar != nil {
+		for _, cookie := range c.client.Jar.Cookies(endpointURL) {
+			if cookie.Name == "SID" && cookie.Value != "" {
+				req.AddCookie(cookie)
+			}
 		}
 	}
 

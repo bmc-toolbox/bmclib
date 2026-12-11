@@ -26,6 +26,9 @@ func SecureTLS(c *http.Client, rootCAs *x509.CertPool) {
 		}
 		// otherwise, we overwrite the transport
 	}
+	if tp.TLSClientConfig == nil {
+		tp.TLSClientConfig = &tls.Config{}
+	}
 	tp.TLSClientConfig.InsecureSkipVerify = false
 	tp.TLSClientConfig.RootCAs = rootCAs
 	c.Transport = tp

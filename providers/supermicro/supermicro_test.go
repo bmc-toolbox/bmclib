@@ -2,17 +2,30 @@ package supermicro
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
 	"io"
 	"log"
+	"math/big"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/go-logr/logr"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
+	"github.com/bmc-toolbox/bmclib/v2/internal/httpclient"
 	"github.com/bmc-toolbox/bmclib/v2/internal/redfishwrapper"
 )
 
@@ -413,4 +426,254 @@ func TestFetchScreenPreview(t *testing.T) {
 			assert.Equal(t, tc.expectImage, image)
 		})
 	}
+}
+
+type trackingRoundTripper struct {
+	base           http.RoundTripper
+	cgiRequests    atomic.Int32
+	redfishRequest atomic.Int32
+}
+
+func (tr *trackingRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
+	if strings.HasPrefix(req.URL.Path, "/redfish/") {
+		tr.redfishRequest.Add(1)
+	} else if strings.HasPrefix(req.URL.Path, "/cgi/") {
+		tr.cgiRequests.Add(1)
+	}
+	return tr.base.RoundTrip(req)
+}
+
+func newMockSupermicroServer(t *testing.T, tlsConfig *tls.Config) (*httptest.Server, *atomic.Int32, *atomic.Bool) {
+	t.Helper()
+
+	var requests atomic.Int32
+	var sawSIDCookie atomic.Bool
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
+		requests.Add(1)
+		w.WriteHeader(http.StatusOK)
+	})
+	mux.HandleFunc("/redfish/v1/", func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		endpointFunc(t, "serviceroot.json")(w, r)
+	})
+	mux.HandleFunc("/cgi/login.cgi", func(w http.ResponseWriter, _ *http.Request) {
+		requests.Add(1)
+		http.SetCookie(w, &http.Cookie{Name: "SID", Value: "test-sid", Path: "/"})
+		_, _ = w.Write([]byte(`<html><script>self.location = "../cgi/url_redirect.cgi?url_name=mainmenu";</script></html>`))
+	})
+	mux.HandleFunc("/cgi/url_redirect.cgi", func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
+		if cookie, err := r.Cookie("SID"); err == nil && cookie.Value == "test-sid" {
+			sawSIDCookie.Store(true)
+		}
+		_, _ = w.Write([]byte(`<script>SmcCsrfInsert ("CSRF-TOKEN", "test-csrf");</script>`))
+	})
+	mux.HandleFunc("/cgi/ipmi.cgi", func(w http.ResponseWriter, _ *http.Request) {
+		requests.Add(1)
+		_, _ = w.Write([]byte(`<IPMI><FRU_INFO><BOARD MFC_NAME="SMC" PART_NUM="X11SCM-F" PROD_NAME="TestProduct" SERIAL_NUM="789012345" /></FRU_INFO></IPMI>`))
+	})
+	mux.HandleFunc("/cgi/logout.cgi", func(w http.ResponseWriter, _ *http.Request) {
+		requests.Add(1)
+		w.WriteHeader(http.StatusOK)
+	})
+
+	server := httptest.NewUnstartedServer(mux)
+	server.TLS = tlsConfig
+	server.StartTLS()
+	t.Cleanup(server.Close)
+
+	return server, &requests, &sawSIDCookie
+}
+
+func selfSignedCert(t *testing.T) tls.Certificate {
+	t.Helper()
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	require.NoError(t, err)
+
+	tmpl := &x509.Certificate{
+		SerialNumber: big.NewInt(1),
+		Subject:      pkix.Name{CommonName: "untrusted"},
+		NotBefore:    time.Now().Add(-time.Hour),
+		NotAfter:     time.Now().Add(time.Hour),
+		KeyUsage:     x509.KeyUsageDigitalSignature,
+		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+		IPAddresses:  []net.IP{net.IPv4(127, 0, 0, 1), net.IPv6loopback},
+	}
+	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
+	require.NoError(t, err)
+
+	return tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key}
+}
+
+func TestNewClientWithHttpClientAndTLS(t *testing.T) {
+	tests := map[string]struct {
+		opts    func(s *httptest.Server, ca *x509.CertPool) []Option
+		wantErr bool
+	}{
+		"WithHttpClient secure untrusted rejects cert": {
+			opts: func(_ *httptest.Server, _ *x509.CertPool) []Option {
+				return []Option{WithHttpClient(httpclient.Build(httpclient.SecureTLSOption(nil)))}
+			},
+			wantErr: true,
+		},
+		"WithHttpClient secure trusted CA connects": {
+			opts: func(_ *httptest.Server, ca *x509.CertPool) []Option {
+				return []Option{WithHttpClient(httpclient.Build(httpclient.SecureTLSOption(ca)))}
+			},
+		},
+		"WithHttpClient insecure plus WithSecureTLS rejects cert": {
+			opts: func(_ *httptest.Server, _ *x509.CertPool) []Option {
+				return []Option{
+					WithHttpClient(httpclient.Build()),
+					WithSecureTLS(nil),
+				}
+			},
+			wantErr: true,
+		},
+		"WithHttpClient nil TLSClientConfig plus WithSecureTLS trusts CA": {
+			opts: func(_ *httptest.Server, ca *x509.CertPool) []Option {
+				return []Option{
+					WithHttpClient(&http.Client{Transport: &http.Transport{}}),
+					WithSecureTLS(ca),
+				}
+			},
+		},
+		"WithSecureTLS untrusted without WithHttpClient rejects cert": {
+			opts: func(_ *httptest.Server, _ *x509.CertPool) []Option {
+				return []Option{WithSecureTLS(nil)}
+			},
+			wantErr: true,
+		},
+		"WithSecureTLS trusted CA without WithHttpClient connects": {
+			opts: func(_ *httptest.Server, ca *x509.CertPool) []Option {
+				return []Option{WithSecureTLS(ca)}
+			},
+		},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			s, requests, sawSIDCookie := newMockSupermicroServer(t, nil)
+			ca := x509.NewCertPool()
+			ca.AddCert(s.Certificate())
+
+			parsedURL, err := url.Parse(s.URL)
+			require.NoError(t, err)
+
+			opts := append([]Option{WithPort(parsedURL.Port())}, tc.opts(s, ca)...)
+			client := NewClient(parsedURL.Hostname(), "foo", "bar", logr.Discard(), opts...)
+
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+
+			err = client.Open(ctx)
+			if tc.wantErr {
+				assert.ErrorContains(t, err, "certificate")
+				assert.Zero(t, requests.Load(), "a request completed against an untrusted certificate")
+				return
+			}
+
+			require.NoError(t, err)
+			assert.NotZero(t, requests.Load())
+			assert.True(t, sawSIDCookie.Load(), "expected SID session cookie to be sent on follow-up requests")
+			require.NoError(t, client.Close(ctx))
+		})
+	}
+}
+
+func TestWithHttpClientCustomTransportAndNilJar(t *testing.T) {
+	server, _, sawSIDCookie := newMockSupermicroServer(t, nil)
+	parsedURL, err := url.Parse(server.URL)
+	require.NoError(t, err)
+
+	rt := &trackingRoundTripper{base: server.Client().Transport}
+	customClient := &http.Client{Transport: rt}
+
+	client := NewClient(
+		parsedURL.Hostname(),
+		"foo",
+		"bar",
+		logr.Discard(),
+		WithPort(parsedURL.Port()),
+		WithHttpClient(customClient),
+	)
+
+	// Caller's *http.Client must not be mutated when a jar is provisioned.
+	assert.Nil(t, customClient.Jar)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	require.NoError(t, client.Open(ctx))
+	assert.NotZero(t, rt.cgiRequests.Load(), "expected CGI requests to use custom HTTP client")
+	assert.NotZero(t, rt.redfishRequest.Load(), "expected Redfish requests to use custom HTTP client")
+	assert.True(t, sawSIDCookie.Load(), "expected SID session cookie to be persisted when caller provided nil Jar")
+	require.NoError(t, client.Close(ctx))
+}
+
+func TestWithHttpClientRedfishVerifiesTLS(t *testing.T) {
+	// Verify that the Redfish session created during Open honors the TLS config on
+	// the HTTP client passed via WithHttpClient (as bmclib.NewClient does).
+	// After the CGI endpoints succeed, swap the server's TLS certificate to an
+	// untrusted one before the Redfish handshake; Open must fail with a certificate error.
+	untrusted := selfSignedCert(t)
+	var swapped atomic.Bool
+
+	var redfishRequests atomic.Int32
+	mux := http.NewServeMux()
+	mux.HandleFunc("/cgi/login.cgi", func(w http.ResponseWriter, _ *http.Request) {
+		http.SetCookie(w, &http.Cookie{Name: "SID", Value: "test-sid", Path: "/"})
+		_, _ = w.Write([]byte(`<html><script>self.location = "../cgi/url_redirect.cgi?url_name=mainmenu";</script></html>`))
+	})
+	mux.HandleFunc("/cgi/url_redirect.cgi", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`<script>SmcCsrfInsert ("CSRF-TOKEN", "test-csrf");</script>`))
+	})
+	mux.HandleFunc("/cgi/ipmi.cgi", func(w http.ResponseWriter, _ *http.Request) {
+		swapped.Store(true)
+		_, _ = w.Write([]byte(`<IPMI><FRU_INFO><BOARD MFC_NAME="SMC" PART_NUM="X11SCM-F" PROD_NAME="TestProduct" SERIAL_NUM="789012345" /></FRU_INFO></IPMI>`))
+	})
+	mux.HandleFunc("/cgi/logout.cgi", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+	mux.HandleFunc("/redfish/v1/", func(w http.ResponseWriter, r *http.Request) {
+		redfishRequests.Add(1)
+		endpointFunc(t, "serviceroot.json")(w, r)
+	})
+
+	server := httptest.NewUnstartedServer(mux)
+	server.TLS = &tls.Config{
+		GetConfigForClient: func(*tls.ClientHelloInfo) (*tls.Config, error) {
+			if swapped.Load() {
+				return &tls.Config{Certificates: []tls.Certificate{untrusted}}, nil
+			}
+			return nil, nil
+		},
+	}
+	server.StartTLS()
+	defer server.Close()
+
+	parsedURL, err := url.Parse(server.URL)
+	require.NoError(t, err)
+
+	serverCA := x509.NewCertPool()
+	serverCA.AddCert(server.Certificate())
+	httpClient := httpclient.Build(httpclient.SecureTLSOption(serverCA))
+
+	client := NewClient(
+		parsedURL.Hostname(),
+		"foo",
+		"bar",
+		logr.Discard(),
+		WithPort(parsedURL.Port()),
+		WithHttpClient(httpClient),
+	)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	err = client.Open(ctx)
+	assert.ErrorContains(t, err, "certificate")
+	assert.Zero(t, redfishRequests.Load(), "Redfish request completed against an untrusted certificate")
 }
