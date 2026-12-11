@@ -141,4 +141,7 @@ const (
 
 	// FeatureSetManagerNTPServers means an implementation that can set the NTP servers of the manager
 	FeatureSetManagerNTPServers registrar.Feature = "setmanagerntpservers"
+
+	// FeatureUpdateManagerEthernetInterface means an implementation that can update the properties of a manager ethernet interface
+	FeatureUpdateManagerEthernetInterface registrar.Feature = "updatemanagerethernetinterface"
 )

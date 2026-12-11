@@ -3,6 +3,7 @@ package lenovo
 import (
 	"context"
 	"errors"
+	"net/netip"
 	"testing"
 
 	"github.com/bmc-toolbox/bmclib/v2/bmc"
@@ -112,5 +113,58 @@ func TestSetManagerNTPServers(t *testing.T) {
 	}
 	if want := `{"NTP":{"NTPServers":["10.0.0.1","10.0.0.2"]}}`; body != want {
 		t.Errorf("PATCH body = %s, want %s", body, want)
+	}
+}
+
+// Requirement: Configure BMC ethernet — host name and static name servers are written in one PATCH.
+func TestUpdateManagerEthernetInterface(t *testing.T) {
+	ts := newTestServer(t, testServerOpts{})
+	c := ts.openedClient(t)
+
+	hostName := "xcc-r12-u07"
+	servers := []netip.Addr{netip.MustParseAddr("10.0.0.2")}
+	update := bmc.ManagerEthernetInterfaceUpdate{HostName: &hostName, StaticNameServers: &servers}
+	if err := c.UpdateManagerEthernetInterface(context.Background(), "eth0", update); err != nil {
+		t.Fatalf("UpdateManagerEthernetInterface: %v", err)
+	}
+
+	patched, body := ts.ethernetInterfacePatch()
+	if !patched {
+		t.Fatal("expected the EthernetInterface resource to be PATCHed")
+	}
+	if want := `{"HostName":"xcc-r12-u07","StaticNameServers":["10.0.0.2"]}`; body != want {
+		t.Errorf("PATCH body = %s, want %s", body, want)
+	}
+}
+
+// Requirement: Configure BMC ethernet — the XCC fixture does not report StaticNameServers, so
+// clearing the list writes nothing.
+func TestUpdateManagerEthernetInterfaceClearEmptyNameServers(t *testing.T) {
+	ts := newTestServer(t, testServerOpts{})
+	c := ts.openedClient(t)
+
+	update := bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: &[]netip.Addr{}}
+	if err := c.UpdateManagerEthernetInterface(context.Background(), "eth0", update); err != nil {
+		t.Fatalf("UpdateManagerEthernetInterface: %v", err)
+	}
+
+	if patched, body := ts.ethernetInterfacePatch(); patched {
+		t.Fatalf("clearing an empty list must not be PATCHed, got %s", body)
+	}
+}
+
+// Requirement: Configure BMC ethernet — an interface the XCC does not have is not written.
+func TestUpdateManagerEthernetInterfaceNotFound(t *testing.T) {
+	ts := newTestServer(t, testServerOpts{})
+	c := ts.openedClient(t)
+
+	hostName := "xcc-r12-u07"
+	err := c.UpdateManagerEthernetInterface(context.Background(), "eth7", bmc.ManagerEthernetInterfaceUpdate{HostName: &hostName})
+	if !errors.Is(err, bmclibErrs.ErrManagerEthernetInterfaceNotFound) {
+		t.Fatalf("err = %v, want ErrManagerEthernetInterfaceNotFound", err)
+	}
+
+	if patched, _ := ts.ethernetInterfacePatch(); patched {
+		t.Fatal("an interface the XCC does not have must not be PATCHed")
 	}
 }

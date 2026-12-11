@@ -990,6 +990,20 @@ func (c *Client) SetManagerNTPServers(ctx context.Context, servers []string) (er
 	return err
 }
 
+// UpdateManagerEthernetInterface applies the update to the BMC ethernet interface with the given ID
+// (as reported by GetManagerEthernetInterfaces, e.g. "NIC.1" or "eth0"). Fields of the update that
+// are nil are left as they are; the ones that are set are written in one request.
+func (c *Client) UpdateManagerEthernetInterface(ctx context.Context, id string, update bmc.ManagerEthernetInterfaceUpdate) (err error) {
+	ctx, span := c.traceprovider.Tracer(pkgName).Start(ctx, "UpdateManagerEthernetInterface")
+	defer span.End()
+
+	metadata, err := bmc.UpdateManagerEthernetInterfaceFromInterfaces(ctx, c.registry().GetDriverInterfaces(), id, update)
+	c.setMetadata(metadata)
+	metadata.RegisterSpanAttributes(c.Auth.Host, span)
+
+	return err
+}
+
 // FirmwareInstall pass through library function to upload firmware and install firmware
 func (c *Client) FirmwareInstall(ctx context.Context, component, operationApplyTime string, forceInstall bool, reader io.Reader) (taskID string, err error) {
 	ctx, span := c.traceprovider.Tracer(pkgName).Start(ctx, "FirmwareInstall")

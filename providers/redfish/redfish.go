@@ -60,6 +60,7 @@ var Features = registrar.Features{
 	providers.FeatureGetManagerNetworkProtocol,
 	providers.FeatureSetManagerNetworkService,
 	providers.FeatureSetManagerNTPServers,
+	providers.FeatureUpdateManagerEthernetInterface,
 }
 
 // compile-time assertions that the provider implements the BIOS configuration, power cap, thermal, certificate, task, job and manager network interfaces.
@@ -81,6 +82,7 @@ var (
 	_ bmc.ManagerNetworkProtocolGetter    = (*Conn)(nil)
 	_ bmc.ManagerNetworkServiceSetter     = (*Conn)(nil)
 	_ bmc.ManagerNTPServersSetter         = (*Conn)(nil)
+	_ bmc.ManagerEthernetInterfaceUpdater = (*Conn)(nil)
 )
 
 // Conn details for redfish client
@@ -396,4 +398,9 @@ func (c *Conn) SetManagerNetworkService(ctx context.Context, service bmc.Manager
 // SetManagerNTPServers replaces the NTP server list of the manager; an empty list clears it
 func (c *Conn) SetManagerNTPServers(ctx context.Context, servers []string) (err error) {
 	return c.redfishwrapper.SetManagerNTPServers(ctx, servers)
+}
+
+// UpdateManagerEthernetInterface applies the update to the manager ethernet interface with the given ID
+func (c *Conn) UpdateManagerEthernetInterface(ctx context.Context, id string, update bmc.ManagerEthernetInterfaceUpdate) (err error) {
+	return c.redfishwrapper.UpdateManagerEthernetInterface(ctx, id, update)
 }
