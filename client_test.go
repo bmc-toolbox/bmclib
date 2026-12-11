@@ -120,6 +120,45 @@ func TestWithRedfishBasicAuth(t *testing.T) {
 	}
 }
 
+func TestWithDellRedfishEtagMatchDisabled(t *testing.T) {
+	for _, disabled := range []bool{false, true} {
+		cl := NewClient("127.0.0.1", "ADMIN", "ADMIN", WithDellRedfishEtagMatchDisabled(disabled))
+		assert.Equal(t, disabled, cl.providerConfig.dell.DisableEtagMatch)
+		// the redfish provider is not affected
+		assert.Equal(t, false, cl.providerConfig.gofish.DisableEtagMatch)
+	}
+
+	// ETag matching is on by default
+	cl := NewClient("127.0.0.1", "ADMIN", "ADMIN")
+	assert.Equal(t, false, cl.providerConfig.dell.DisableEtagMatch)
+}
+
+func TestWithSupermicroEtagMatchDisabled(t *testing.T) {
+	for _, disabled := range []bool{false, true} {
+		cl := NewClient("127.0.0.1", "ADMIN", "ADMIN", WithSupermicroEtagMatchDisabled(disabled))
+		assert.Equal(t, disabled, cl.providerConfig.supermicro.DisableEtagMatch)
+		// the redfish provider is not affected
+		assert.Equal(t, false, cl.providerConfig.gofish.DisableEtagMatch)
+	}
+
+	// ETag matching is on by default
+	cl := NewClient("127.0.0.1", "ADMIN", "ADMIN")
+	assert.Equal(t, false, cl.providerConfig.supermicro.DisableEtagMatch)
+}
+
+func TestWithLenovoEtagMatchDisabled(t *testing.T) {
+	for _, disabled := range []bool{false, true} {
+		cl := NewClient("127.0.0.1", "ADMIN", "ADMIN", WithLenovoEtagMatchDisabled(disabled))
+		assert.Equal(t, disabled, cl.providerConfig.lenovo.DisableEtagMatch)
+		// the redfish provider is not affected
+		assert.Equal(t, false, cl.providerConfig.gofish.DisableEtagMatch)
+	}
+
+	// ETag matching is on by default
+	cl := NewClient("127.0.0.1", "ADMIN", "ADMIN")
+	assert.Equal(t, false, cl.providerConfig.lenovo.DisableEtagMatch)
+}
+
 func TestWithConnectionTimeout(t *testing.T) {
 	host := "127.0.0.1"
 	user := "ADMIN"
