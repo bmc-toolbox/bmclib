@@ -6,6 +6,8 @@
     "MACAddress": "7C:D3:0A:11:22:33",
     "HostName": "XCC-SR650",
     "InterfaceEnabled": true,
+    "DHCPv4": {"DHCPEnabled": false, "UseDNSServers": false, "UseGateway": false},
+    "VLAN": {"VLANEnable": false, "VLANId": 1},
     "IPv4Addresses": [
         {"Address": "10.0.0.50", "SubnetMask": "255.255.255.0", "Gateway": "10.0.0.1", "AddressOrigin": "Static"}
     ],

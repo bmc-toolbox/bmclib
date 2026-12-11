@@ -137,6 +137,26 @@ func TestUpdateManagerEthernetInterface(t *testing.T) {
 	}
 }
 
+// Requirement: Configure BMC ethernet — DHCPv4 and the VLAN tag are written in one PATCH.
+func TestUpdateManagerEthernetInterfaceDHCPv4AndVLAN(t *testing.T) {
+	ts := newTestServer(t, testServerOpts{})
+	c := ts.openedClient(t)
+
+	enabled, vlanID := true, 285
+	update := bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: &enabled, VLANEnabled: &enabled, VLANID: &vlanID}
+	if err := c.UpdateManagerEthernetInterface(context.Background(), "eth0", update); err != nil {
+		t.Fatalf("UpdateManagerEthernetInterface: %v", err)
+	}
+
+	patched, body := ts.ethernetInterfacePatch()
+	if !patched {
+		t.Fatal("expected the EthernetInterface resource to be PATCHed")
+	}
+	if want := `{"DHCPv4":{"DHCPEnabled":true},"VLAN":{"VLANEnable":true,"VLANId":285}}`; body != want {
+		t.Errorf("PATCH body = %s, want %s", body, want)
+	}
+}
+
 // Requirement: Configure BMC ethernet — the XCC fixture does not report StaticNameServers, so
 // clearing the list writes nothing.
 func TestUpdateManagerEthernetInterfaceClearEmptyNameServers(t *testing.T) {
