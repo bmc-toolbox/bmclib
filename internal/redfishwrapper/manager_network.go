@@ -149,6 +149,19 @@ func (c *Client) UpdateManagerEthernetInterface(ctx context.Context, id string, 
 		eth.DHCPv4.DHCPEnabled = *update.DHCPv4Enabled
 	}
 
+	if update.VLANEnabled != nil || update.VLANID != nil {
+		if err := requireEthernetInterfaceProperty(eth, "VLAN"); err != nil {
+			return err
+		}
+		if update.VLANEnabled != nil {
+			eth.VLAN.VLANEnable = *update.VLANEnabled
+		}
+		if update.VLANID != nil {
+			// Validate has checked the range.
+			eth.VLAN.VLANID = uint16(*update.VLANID)
+		}
+	}
+
 	return c.updateManagerEthernetInterface(eth)
 }
 

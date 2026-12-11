@@ -386,12 +386,19 @@ type ManagerEthernetInterfaceUpdate struct {
 	//
 	// Changing it on the interface the client connects through can cut the client off the BMC.
 	DHCPv4Enabled *bool
+	// VLANEnabled turns the VLAN tag of the interface on or off, and VLANID sets the tag, 1 to
+	// 4094. Either can be set without the other: enabling keeps the configured ID, and an ID can
+	// be set while the VLAN is off. An interface that does not report VLAN is refused.
+	//
+	// Changing them on the interface the client connects through can cut the client off the BMC.
+	VLANEnabled *bool
+	VLANID      *int
 }
 
 // Validate reports why the update cannot be sent to a BMC: nothing is set in it, or a value that
 // is set is not usable.
 func (u ManagerEthernetInterfaceUpdate) Validate() error {
-	if u.HostName == nil && u.StaticNameServers == nil && u.DHCPv4Enabled == nil {
+	if u.HostName == nil && u.StaticNameServers == nil && u.DHCPv4Enabled == nil && u.VLANEnabled == nil && u.VLANID == nil {
 		return errors.New("the update sets no property")
 	}
 
@@ -405,6 +412,11 @@ func (u ManagerEthernetInterfaceUpdate) Validate() error {
 				return fmt.Errorf("name server %d is not a valid address", i)
 			}
 		}
+	}
+
+	// 0 and 4095 are reserved by IEEE 802.1Q.
+	if u.VLANID != nil && (*u.VLANID < 1 || *u.VLANID > 4094) {
+		return fmt.Errorf("VLAN ID %d is out of range", *u.VLANID)
 	}
 
 	return nil

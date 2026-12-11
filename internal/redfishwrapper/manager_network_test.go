@@ -542,7 +542,7 @@ func nameServers(servers ...string) *[]netip.Addr {
 
 func TestUpdateManagerEthernetInterface(t *testing.T) {
 	// The fixture reports HostName "idrac-7XK9Q33", StaticNameServers 10.0.0.2, 10.0.0.3 and
-	// DHCPv4 disabled.
+	// DHCPv4 disabled, and the VLAN disabled with ID 1.
 	testCases := []struct {
 		name   string
 		update bmc.ManagerEthernetInterfaceUpdate
@@ -609,6 +609,35 @@ func TestUpdateManagerEthernetInterface(t *testing.T) {
 			name:   "host name and DHCPv4 travel in one request",
 			update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), DHCPv4Enabled: ptr(true)},
 			want:   `{"DHCPv4":{"DHCPEnabled":true},"HostName":"bmc-r12-u07"}`,
+		},
+		{
+			name:   "VLAN on with an ID",
+			update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(true), VLANID: ptr(285)},
+			want:   `{"VLAN":{"VLANEnable":true,"VLANId":285}}`,
+		},
+		{
+			name:   "VLAN on, the ID is left as it is",
+			update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(true)},
+			want:   `{"VLAN":{"VLANEnable":true}}`,
+		},
+		{
+			name:   "VLAN ID alone",
+			update: bmc.ManagerEthernetInterfaceUpdate{VLANID: ptr(285)},
+			want:   `{"VLAN":{"VLANId":285}}`,
+		},
+		{
+			name:   "VLAN on with the ID the interface already has",
+			update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(true), VLANID: ptr(1)},
+			want:   `{"VLAN":{"VLANEnable":true}}`,
+		},
+		{
+			name:   "VLAN state the interface already has",
+			update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(false), VLANID: ptr(1)},
+		},
+		{
+			name:   "DHCPv4 and VLAN travel in one request",
+			update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true), VLANEnabled: ptr(true), VLANID: ptr(285)},
+			want:   `{"DHCPv4":{"DHCPEnabled":true},"VLAN":{"VLANEnable":true,"VLANId":285}}`,
 		},
 	}
 
@@ -690,6 +719,10 @@ func TestUpdateManagerEthernetInterfacePropertyNotReported(t *testing.T) {
 		{name: "DHCPv4 on, property omitted", update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true)}, property: "DHCPv4"},
 		{name: "DHCPv4, property is null", resource: `, "DHCPv4": null`, update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true)}, property: "DHCPv4"},
 		{name: "host name is not written either", update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), DHCPv4Enabled: ptr(true)}, property: "DHCPv4"},
+		{name: "VLAN off, property omitted", update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(false)}, property: "VLAN"},
+		{name: "VLAN ID, property omitted", update: bmc.ManagerEthernetInterfaceUpdate{VLANID: ptr(285)}, property: "VLAN"},
+		{name: "VLAN, property is null", resource: `, "VLAN": null`, update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(true), VLANID: ptr(285)}, property: "VLAN"},
+		{name: "DHCPv4 is not written without VLAN", resource: `, "DHCPv4": {"DHCPEnabled": false}`, update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true), VLANID: ptr(285)}, property: "VLAN"},
 	}
 
 	for _, tt := range testCases {
@@ -739,6 +772,7 @@ func TestUpdateManagerEthernetInterfaceRefused(t *testing.T) {
 		{name: "zoned IPv6 address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("fe80::1%eth0")}, errMsg: "name server 0 is not a valid address"},
 		{name: "unspecified IPv4 address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("0.0.0.0")}, errMsg: "name server 0 is not a valid address"},
 		{name: "unspecified IPv6 address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("::")}, errMsg: "name server 0 is not a valid address"},
+		{name: "VLAN ID out of range", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(true), VLANID: ptr(4095)}, errMsg: "interface NIC.1: VLAN ID 4095 is out of range"},
 		{name: "a valid host name does not carry a bad address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), StaticNameServers: nameServers("::")}, errMsg: "name server 0 is not a valid address"},
 	}
 
