@@ -541,7 +541,8 @@ func nameServers(servers ...string) *[]netip.Addr {
 }
 
 func TestUpdateManagerEthernetInterface(t *testing.T) {
-	// The fixture reports HostName "idrac-7XK9Q33" and StaticNameServers 10.0.0.2, 10.0.0.3.
+	// The fixture reports HostName "idrac-7XK9Q33", StaticNameServers 10.0.0.2, 10.0.0.3 and
+	// DHCPv4 disabled.
 	testCases := []struct {
 		name   string
 		update bmc.ManagerEthernetInterfaceUpdate
@@ -594,6 +595,20 @@ func TestUpdateManagerEthernetInterface(t *testing.T) {
 		{
 			name:   "IPv4-mapped form of the name servers the interface already has",
 			update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("::ffff:10.0.0.2", "::ffff:10.0.0.3")},
+		},
+		{
+			name:   "DHCPv4 on",
+			update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true)},
+			want:   `{"DHCPv4":{"DHCPEnabled":true}}`,
+		},
+		{
+			name:   "DHCPv4 state the interface already has",
+			update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(false)},
+		},
+		{
+			name:   "host name and DHCPv4 travel in one request",
+			update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), DHCPv4Enabled: ptr(true)},
+			want:   `{"DHCPv4":{"DHCPEnabled":true},"HostName":"bmc-r12-u07"}`,
 		},
 	}
 
@@ -656,6 +671,53 @@ func TestUpdateManagerEthernetInterfaceClearEmptyNameServers(t *testing.T) {
 			require.NoError(t, client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", update))
 			require.Len(t, patches, 1)
 			assert.JSONEq(t, `{"StaticNameServers":["10.0.0.9"]}`, patches[0].body)
+		})
+	}
+}
+
+// A property the interface does not report is not written, and neither is anything else the
+// update carries: gofish reads the absent property as its zero value, so "off" would otherwise
+// send nothing and report success.
+func TestUpdateManagerEthernetInterfacePropertyNotReported(t *testing.T) {
+	testCases := []struct {
+		name string
+		// resource is appended to the interface document.
+		resource string
+		update   bmc.ManagerEthernetInterfaceUpdate
+		property string
+	}{
+		{name: "DHCPv4 off, property omitted", update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(false)}, property: "DHCPv4"},
+		{name: "DHCPv4 on, property omitted", update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true)}, property: "DHCPv4"},
+		{name: "DHCPv4, property is null", resource: `, "DHCPv4": null`, update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true)}, property: "DHCPv4"},
+		{name: "host name is not written either", update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), DHCPv4Enabled: ptr(true)}, property: "DHCPv4"},
+	}
+
+	for _, tt := range testCases {
+		t.Run(tt.name, func(t *testing.T) {
+			var patches []ethernetInterfacePatch
+			mux := http.NewServeMux()
+			mux.HandleFunc(dellEthernetInterfacesPath, endpointFunc(t, "dell/ethernetinterfaces.json"))
+			mux.HandleFunc(dellEthernetInterfacePath, func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodPatch {
+					body, err := io.ReadAll(r.Body)
+					require.NoError(t, err)
+					patches = append(patches, ethernetInterfacePatch{body: string(body)})
+					return
+				}
+				_, _ = w.Write([]byte(`{"@odata.id": "` + dellEthernetInterfacePath + `", "Id": "NIC.1", "HostName": "idrac-7XK9Q33"` + tt.resource + `}`))
+			})
+			client := newDellManagerNetworkClient(t, mux, endpointFunc(t, "dell/manager.idrac.embedded.1.json"))
+
+			err := client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", tt.update)
+			assert.ErrorIs(t, err, bmclibErrs.ErrManagerEthernetInterfacePropertyNotFound)
+			assert.ErrorContains(t, err, "interface NIC.1, "+tt.property)
+			assert.Empty(t, patches, "a refused update must not reach the BMC")
+
+			// What the interface does report is still written.
+			update := bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07")}
+			require.NoError(t, client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", update))
+			require.Len(t, patches, 1)
+			assert.JSONEq(t, `{"HostName":"bmc-r12-u07"}`, patches[0].body)
 		})
 	}
 }

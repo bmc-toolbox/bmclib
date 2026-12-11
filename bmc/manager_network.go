@@ -381,12 +381,17 @@ type ManagerEthernetInterfaceUpdate struct {
 	// empty list clears it. Name servers the BMC obtains through DHCP are not affected. An address
 	// must be specified and carry no zone; an IPv4-mapped IPv6 address is written as IPv4.
 	StaticNameServers *[]netip.Addr
+	// DHCPv4Enabled turns obtaining the IPv4 configuration of the interface through DHCP on or
+	// off. An interface that does not report DHCPv4 is refused.
+	//
+	// Changing it on the interface the client connects through can cut the client off the BMC.
+	DHCPv4Enabled *bool
 }
 
 // Validate reports why the update cannot be sent to a BMC: nothing is set in it, or a value that
 // is set is not usable.
 func (u ManagerEthernetInterfaceUpdate) Validate() error {
-	if u.HostName == nil && u.StaticNameServers == nil {
+	if u.HostName == nil && u.StaticNameServers == nil && u.DHCPv4Enabled == nil {
 		return errors.New("the update sets no property")
 	}
 

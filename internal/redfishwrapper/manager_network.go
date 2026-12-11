@@ -103,7 +103,8 @@ func (c *Client) SetManagerNTPServers(ctx context.Context, servers []string) err
 // UpdateManagerEthernetInterface applies the update to the ethernet interface with the given
 // resource ID of the BMC that manages the selected system. The properties set in the update are
 // sent in one PATCH; one the interface already has as requested is left out, and an update that
-// changes nothing sends no request.
+// changes nothing sends no request. A property the interface does not report is not written: the
+// update is refused with ErrManagerEthernetInterfacePropertyNotFound and nothing is sent.
 //
 // The interface is looked up on the manager of type BMC only (see bmcManager): unlike a read, a
 // write is refused rather than sent to a manager picked by its position in the collection.
@@ -139,6 +140,13 @@ func (c *Client) UpdateManagerEthernetInterface(ctx context.Context, id string, 
 		if len(eth.StaticNameServers) > 0 || len(nameServers) > 0 {
 			eth.StaticNameServers = nameServers
 		}
+	}
+
+	if update.DHCPv4Enabled != nil {
+		if err := requireEthernetInterfaceProperty(eth, "DHCPv4"); err != nil {
+			return err
+		}
+		eth.DHCPv4.DHCPEnabled = *update.DHCPv4Enabled
 	}
 
 	return c.updateManagerEthernetInterface(eth)
@@ -211,6 +219,23 @@ func (c *Client) bmcEthernetInterface(ctx context.Context, id string) (*schemas.
 	}
 
 	return nil, fmt.Errorf("%w: manager %s, ID %q", bmclibErrs.ErrManagerEthernetInterfaceNotFound, manager.ID, id)
+}
+
+// requireEthernetInterfaceProperty returns ErrManagerEthernetInterfacePropertyNotFound when the
+// resource document of eth does not carry the property.
+//
+// gofish decodes an absent property into a zero value, so without this check a request for that
+// zero value (DHCP off, VLAN off) would send nothing and report success.
+func requireEthernetInterfaceProperty(eth *schemas.EthernetInterface, property string) error {
+	present, err := resourceProperties(eth.RawData)
+	if err != nil {
+		return fmt.Errorf("interface %s: %w", eth.ID, err)
+	}
+	if !present[property] {
+		return fmt.Errorf("%w: interface %s, %s", bmclibErrs.ErrManagerEthernetInterfacePropertyNotFound, eth.ID, property)
+	}
+
+	return nil
 }
 
 // updateManagerEthernetInterface writes the properties changed on eth since it was read. gofish

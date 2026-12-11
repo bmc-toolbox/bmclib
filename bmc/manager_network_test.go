@@ -272,6 +272,7 @@ func (m *mockManagerEthernetInterfaceUpdater) Name() string {
 
 func TestManagerEthernetInterfaceUpdateValidate(t *testing.T) {
 	hostName, empty := "bmc-r12-u07", ""
+	on, off := true, false
 	addrs := func(s ...string) *[]netip.Addr {
 		out := make([]netip.Addr, 0, len(s))
 		for _, a := range s {
@@ -291,6 +292,8 @@ func TestManagerEthernetInterfaceUpdateValidate(t *testing.T) {
 		{name: "empty list clears", update: ManagerEthernetInterfaceUpdate{StaticNameServers: &[]netip.Addr{}}},
 		{name: "IPv4-mapped address", update: ManagerEthernetInterfaceUpdate{StaticNameServers: addrs("::ffff:10.0.0.2")}},
 		{name: "both", update: ManagerEthernetInterfaceUpdate{HostName: &hostName, StaticNameServers: addrs("10.0.0.2")}},
+		{name: "DHCPv4 on", update: ManagerEthernetInterfaceUpdate{DHCPv4Enabled: &on}},
+		{name: "DHCPv4 off", update: ManagerEthernetInterfaceUpdate{DHCPv4Enabled: &off}},
 		{name: "nothing set", update: ManagerEthernetInterfaceUpdate{}, errMsg: "the update sets no property"},
 		{name: "empty host name", update: ManagerEthernetInterfaceUpdate{HostName: &empty}, errMsg: "host name is empty"},
 		{name: "zero address", update: ManagerEthernetInterfaceUpdate{StaticNameServers: &[]netip.Addr{netip.MustParseAddr("10.0.0.2"), {}}}, errMsg: "name server 1 is not a valid address"},
