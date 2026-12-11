@@ -172,6 +172,9 @@ var (
 	// ErrManagerEthernetInterfaceSet is returned when the BMC rejects an update of a manager EthernetInterface resource
 	ErrManagerEthernetInterfaceSet = errors.New("failed to update manager EthernetInterface")
 
+	// ErrManagerEthernetInterfacePropertyNotFound is returned when a manager EthernetInterface resource does not report the property to be updated
+	ErrManagerEthernetInterfacePropertyNotFound = errors.New("manager EthernetInterface resource does not report the property")
+
 	// ErrSecureBootDatabaseNotFound is returned when the requested UEFI Secure Boot key database
 	// (db, KEK, PK, dbx, ...) is not present in the SecureBootDatabases collection reported by the BMC.
 	ErrSecureBootDatabaseNotFound = errors.New("secure boot key database not found")

@@ -541,7 +541,8 @@ func nameServers(servers ...string) *[]netip.Addr {
 }
 
 func TestUpdateManagerEthernetInterface(t *testing.T) {
-	// The fixture reports HostName "idrac-7XK9Q33" and StaticNameServers 10.0.0.2, 10.0.0.3.
+	// The fixture reports HostName "idrac-7XK9Q33", StaticNameServers 10.0.0.2, 10.0.0.3 and
+	// DHCPv4 disabled, and the VLAN disabled with ID 1.
 	testCases := []struct {
 		name   string
 		update bmc.ManagerEthernetInterfaceUpdate
@@ -594,6 +595,49 @@ func TestUpdateManagerEthernetInterface(t *testing.T) {
 		{
 			name:   "IPv4-mapped form of the name servers the interface already has",
 			update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("::ffff:10.0.0.2", "::ffff:10.0.0.3")},
+		},
+		{
+			name:   "DHCPv4 on",
+			update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true)},
+			want:   `{"DHCPv4":{"DHCPEnabled":true}}`,
+		},
+		{
+			name:   "DHCPv4 state the interface already has",
+			update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(false)},
+		},
+		{
+			name:   "host name and DHCPv4 travel in one request",
+			update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), DHCPv4Enabled: ptr(true)},
+			want:   `{"DHCPv4":{"DHCPEnabled":true},"HostName":"bmc-r12-u07"}`,
+		},
+		{
+			name:   "VLAN on with an ID",
+			update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(true), VLANID: ptr(285)},
+			want:   `{"VLAN":{"VLANEnable":true,"VLANId":285}}`,
+		},
+		{
+			name:   "VLAN on, the ID is left as it is",
+			update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(true)},
+			want:   `{"VLAN":{"VLANEnable":true}}`,
+		},
+		{
+			name:   "VLAN ID alone",
+			update: bmc.ManagerEthernetInterfaceUpdate{VLANID: ptr(285)},
+			want:   `{"VLAN":{"VLANId":285}}`,
+		},
+		{
+			name:   "VLAN on with the ID the interface already has",
+			update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(true), VLANID: ptr(1)},
+			want:   `{"VLAN":{"VLANEnable":true}}`,
+		},
+		{
+			name:   "VLAN state the interface already has",
+			update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(false), VLANID: ptr(1)},
+		},
+		{
+			name:   "DHCPv4 and VLAN travel in one request",
+			update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true), VLANEnabled: ptr(true), VLANID: ptr(285)},
+			want:   `{"DHCPv4":{"DHCPEnabled":true},"VLAN":{"VLANEnable":true,"VLANId":285}}`,
 		},
 	}
 
@@ -660,6 +704,57 @@ func TestUpdateManagerEthernetInterfaceClearEmptyNameServers(t *testing.T) {
 	}
 }
 
+// A property the interface does not report is not written, and neither is anything else the
+// update carries: gofish reads the absent property as its zero value, so "off" would otherwise
+// send nothing and report success.
+func TestUpdateManagerEthernetInterfacePropertyNotReported(t *testing.T) {
+	testCases := []struct {
+		name string
+		// resource is appended to the interface document.
+		resource string
+		update   bmc.ManagerEthernetInterfaceUpdate
+		property string
+	}{
+		{name: "DHCPv4 off, property omitted", update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(false)}, property: "DHCPv4"},
+		{name: "DHCPv4 on, property omitted", update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true)}, property: "DHCPv4"},
+		{name: "DHCPv4, property is null", resource: `, "DHCPv4": null`, update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true)}, property: "DHCPv4"},
+		{name: "host name is not written either", update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), DHCPv4Enabled: ptr(true)}, property: "DHCPv4"},
+		{name: "VLAN off, property omitted", update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(false)}, property: "VLAN"},
+		{name: "VLAN ID, property omitted", update: bmc.ManagerEthernetInterfaceUpdate{VLANID: ptr(285)}, property: "VLAN"},
+		{name: "VLAN, property is null", resource: `, "VLAN": null`, update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(true), VLANID: ptr(285)}, property: "VLAN"},
+		{name: "DHCPv4 is not written without VLAN", resource: `, "DHCPv4": {"DHCPEnabled": false}`, update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true), VLANID: ptr(285)}, property: "VLAN"},
+	}
+
+	for _, tt := range testCases {
+		t.Run(tt.name, func(t *testing.T) {
+			var patches []ethernetInterfacePatch
+			mux := http.NewServeMux()
+			mux.HandleFunc(dellEthernetInterfacesPath, endpointFunc(t, "dell/ethernetinterfaces.json"))
+			mux.HandleFunc(dellEthernetInterfacePath, func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodPatch {
+					body, err := io.ReadAll(r.Body)
+					require.NoError(t, err)
+					patches = append(patches, ethernetInterfacePatch{body: string(body)})
+					return
+				}
+				_, _ = w.Write([]byte(`{"@odata.id": "` + dellEthernetInterfacePath + `", "Id": "NIC.1", "HostName": "idrac-7XK9Q33"` + tt.resource + `}`))
+			})
+			client := newDellManagerNetworkClient(t, mux, endpointFunc(t, "dell/manager.idrac.embedded.1.json"))
+
+			err := client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", tt.update)
+			assert.ErrorIs(t, err, bmclibErrs.ErrManagerEthernetInterfacePropertyNotFound)
+			assert.ErrorContains(t, err, "interface NIC.1, "+tt.property)
+			assert.Empty(t, patches, "a refused update must not reach the BMC")
+
+			// What the interface does report is still written.
+			update := bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07")}
+			require.NoError(t, client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", update))
+			require.Len(t, patches, 1)
+			assert.JSONEq(t, `{"HostName":"bmc-r12-u07"}`, patches[0].body)
+		})
+	}
+}
+
 func TestUpdateManagerEthernetInterfaceRefused(t *testing.T) {
 	hostName := bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07")}
 	testCases := []struct {
@@ -677,6 +772,7 @@ func TestUpdateManagerEthernetInterfaceRefused(t *testing.T) {
 		{name: "zoned IPv6 address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("fe80::1%eth0")}, errMsg: "name server 0 is not a valid address"},
 		{name: "unspecified IPv4 address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("0.0.0.0")}, errMsg: "name server 0 is not a valid address"},
 		{name: "unspecified IPv6 address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("::")}, errMsg: "name server 0 is not a valid address"},
+		{name: "VLAN ID out of range", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(true), VLANID: ptr(4095)}, errMsg: "interface NIC.1: VLAN ID 4095 is out of range"},
 		{name: "a valid host name does not carry a bad address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), StaticNameServers: nameServers("::")}, errMsg: "name server 0 is not a valid address"},
 	}
 

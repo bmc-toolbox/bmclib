@@ -58,7 +58,7 @@ func (c *Client) SetManagerNetworkService(ctx context.Context, service bmc.Manag
 		return err
 	}
 
-	present, err := managerNetworkProtocolProperties(np)
+	present, err := resourceProperties(np.RawData)
 	if err != nil {
 		return fmt.Errorf("manager %s NetworkProtocol: %w", managerID, err)
 	}
@@ -103,7 +103,8 @@ func (c *Client) SetManagerNTPServers(ctx context.Context, servers []string) err
 // UpdateManagerEthernetInterface applies the update to the ethernet interface with the given
 // resource ID of the BMC that manages the selected system. The properties set in the update are
 // sent in one PATCH; one the interface already has as requested is left out, and an update that
-// changes nothing sends no request.
+// changes nothing sends no request. A property the interface does not report is not written: the
+// update is refused with ErrManagerEthernetInterfacePropertyNotFound and nothing is sent.
 //
 // The interface is looked up on the manager of type BMC only (see bmcManager): unlike a read, a
 // write is refused rather than sent to a manager picked by its position in the collection.
@@ -138,6 +139,26 @@ func (c *Client) UpdateManagerEthernetInterface(ctx context.Context, id string, 
 		// send nothing: a BMC without the property may answer 400 to it.
 		if len(eth.StaticNameServers) > 0 || len(nameServers) > 0 {
 			eth.StaticNameServers = nameServers
+		}
+	}
+
+	if update.DHCPv4Enabled != nil {
+		if err := requireEthernetInterfaceProperty(eth, "DHCPv4"); err != nil {
+			return err
+		}
+		eth.DHCPv4.DHCPEnabled = *update.DHCPv4Enabled
+	}
+
+	if update.VLANEnabled != nil || update.VLANID != nil {
+		if err := requireEthernetInterfaceProperty(eth, "VLAN"); err != nil {
+			return err
+		}
+		if update.VLANEnabled != nil {
+			eth.VLAN.VLANEnable = *update.VLANEnabled
+		}
+		if update.VLANID != nil {
+			// Validate has checked the range.
+			eth.VLAN.VLANID = uint16(*update.VLANID)
 		}
 	}
 
@@ -211,6 +232,23 @@ func (c *Client) bmcEthernetInterface(ctx context.Context, id string) (*schemas.
 	}
 
 	return nil, fmt.Errorf("%w: manager %s, ID %q", bmclibErrs.ErrManagerEthernetInterfaceNotFound, manager.ID, id)
+}
+
+// requireEthernetInterfaceProperty returns ErrManagerEthernetInterfacePropertyNotFound when the
+// resource document of eth does not carry the property.
+//
+// gofish decodes an absent property into a zero value, so without this check a request for that
+// zero value (DHCP off, VLAN off) would send nothing and report success.
+func requireEthernetInterfaceProperty(eth *schemas.EthernetInterface, property string) error {
+	present, err := resourceProperties(eth.RawData)
+	if err != nil {
+		return fmt.Errorf("interface %s: %w", eth.ID, err)
+	}
+	if !present[property] {
+		return fmt.Errorf("%w: interface %s, %s", bmclibErrs.ErrManagerEthernetInterfacePropertyNotFound, eth.ID, property)
+	}
+
+	return nil
 }
 
 // updateManagerEthernetInterface writes the properties changed on eth since it was read. gofish
@@ -333,7 +371,7 @@ func toManagerEthernetInterface(eth *schemas.EthernetInterface) bmc.ManagerEther
 // disabled one look alike; the property names present in the resource document decide which
 // services are listed, the values come from gofish.
 func toManagerNetworkProtocol(np *schemas.ManagerNetworkProtocol) (*bmc.ManagerNetworkProtocol, error) {
-	present, err := managerNetworkProtocolProperties(np)
+	present, err := resourceProperties(np.RawData)
 	if err != nil {
 		return nil, err
 	}
@@ -383,17 +421,16 @@ func managerNetworkServices(np *schemas.ManagerNetworkProtocol) []managerNetwork
 	}
 }
 
-// managerNetworkProtocolProperties reports which properties the resource document carries with a
-// non-null value.
-func managerNetworkProtocolProperties(np *schemas.ManagerNetworkProtocol) (map[string]bool, error) {
+// resourceProperties reports which properties a resource document carries with a non-null value.
+func resourceProperties(raw []byte) (map[string]bool, error) {
 	var document map[string]json.RawMessage
-	if err := json.Unmarshal(np.RawData, &document); err != nil {
+	if err := json.Unmarshal(raw, &document); err != nil {
 		return nil, fmt.Errorf("decoding resource: %w", err)
 	}
 
 	present := make(map[string]bool, len(document))
-	for name, raw := range document {
-		present[name] = string(raw) != "null"
+	for name, value := range document {
+		present[name] = string(value) != "null"
 	}
 
 	return present, nil
