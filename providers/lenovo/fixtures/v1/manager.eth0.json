@@ -11,6 +11,9 @@
     "IPv4Addresses": [
         {"Address": "10.0.0.50", "SubnetMask": "255.255.255.0", "Gateway": "10.0.0.1", "AddressOrigin": "Static"}
     ],
+    "IPv4StaticAddresses": [
+        {"Address": "10.0.0.50", "SubnetMask": "255.255.255.0", "Gateway": "10.0.0.1"}
+    ],
     "IPv6Addresses": [
         {"Address": "fe80::7ed3:aff:fe11:2233", "PrefixLength": 64, "AddressOrigin": "LinkLocal"}
     ]

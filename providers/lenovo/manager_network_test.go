@@ -157,6 +157,29 @@ func TestUpdateManagerEthernetInterfaceDHCPv4AndVLAN(t *testing.T) {
 	}
 }
 
+// Requirement: Configure BMC ethernet — a static IPv4 address is written with Address, SubnetMask
+// and Gateway only.
+func TestUpdateManagerEthernetInterfaceStaticIPv4(t *testing.T) {
+	ts := newTestServer(t, testServerOpts{})
+	c := ts.openedClient(t)
+
+	addresses := []bmc.ManagerIPv4StaticAddress{
+		{Address: netip.MustParsePrefix("10.0.0.51/24"), Gateway: netip.MustParseAddr("10.0.0.1")},
+	}
+	update := bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: &addresses}
+	if err := c.UpdateManagerEthernetInterface(context.Background(), "eth0", update); err != nil {
+		t.Fatalf("UpdateManagerEthernetInterface: %v", err)
+	}
+
+	patched, body := ts.ethernetInterfacePatch()
+	if !patched {
+		t.Fatal("expected the EthernetInterface resource to be PATCHed")
+	}
+	if want := `{"IPv4StaticAddresses":[{"Address":"10.0.0.51","Gateway":"10.0.0.1","SubnetMask":"255.255.255.0"}]}`; body != want {
+		t.Errorf("PATCH body = %s, want %s", body, want)
+	}
+}
+
 // Requirement: Configure BMC ethernet — the XCC fixture does not report StaticNameServers, so
 // clearing the list writes nothing.
 func TestUpdateManagerEthernetInterfaceClearEmptyNameServers(t *testing.T) {
