@@ -397,12 +397,30 @@ type ManagerEthernetInterfaceUpdate struct {
 	// Changing them on the interface the client connects through can cut the client off the BMC.
 	VLANEnabled *bool
 	VLANID      *int
+	// IPv4StaticAddresses replaces the static IPv4 addresses of the interface, in the given order;
+	// a pointer to an empty list clears them. Addresses the BMC obtains through DHCP are not
+	// affected, and whether the static ones are in use while DHCPv4 is on is up to the BMC. An
+	// interface that does not report IPv4StaticAddresses is refused.
+	//
+	// Changing them on the interface the client connects through can cut the client off the BMC.
+	IPv4StaticAddresses *[]ManagerIPv4StaticAddress
+}
+
+// ManagerIPv4StaticAddress is a static IPv4 address to configure on a manager ethernet interface.
+type ManagerIPv4StaticAddress struct {
+	// Address is the address of the interface with the prefix length of its subnet, e.g.
+	// 10.0.0.5/24: the host address is written as given, the subnet mask is derived from the
+	// prefix length, 1 to 32. It must be a specified IPv4 address.
+	Address netip.Prefix
+	// Gateway is the IPv4 default gateway. The zero value leaves the gateway out of the entry;
+	// Redfish allows a gateway on one address of an interface only.
+	Gateway netip.Addr
 }
 
 // Validate reports why the update cannot be sent to a BMC: nothing is set in it, or a value that
 // is set is not usable.
 func (u ManagerEthernetInterfaceUpdate) Validate() error {
-	if u.HostName == nil && u.StaticNameServers == nil && u.DHCPv4Enabled == nil && u.VLANEnabled == nil && u.VLANID == nil {
+	if u.HostName == nil && u.StaticNameServers == nil && u.DHCPv4Enabled == nil && u.VLANEnabled == nil && u.VLANID == nil && u.IPv4StaticAddresses == nil {
 		return errors.New("the update sets no property")
 	}
 
@@ -421,6 +439,21 @@ func (u ManagerEthernetInterfaceUpdate) Validate() error {
 	// 0 and 4095 are reserved by IEEE 802.1Q.
 	if u.VLANID != nil && (*u.VLANID < 1 || *u.VLANID > 4094) {
 		return fmt.Errorf("VLAN ID %d is out of range", *u.VLANID)
+	}
+
+	if u.IPv4StaticAddresses != nil {
+		for i, static := range *u.IPv4StaticAddresses {
+			// A prefix length of 0 is no subnet; an IPv4-mapped IPv6 address is refused as well,
+			// its prefix length counts IPv6 bits.
+			addr := static.Address.Addr()
+			if !static.Address.IsValid() || !addr.Is4() || addr.IsUnspecified() || static.Address.Bits() == 0 {
+				return fmt.Errorf("IPv4 static address %d is not a valid IPv4 address with a prefix length", i)
+			}
+
+			if gateway := static.Gateway; gateway.IsValid() && (!gateway.Unmap().Is4() || gateway.Unmap().IsUnspecified()) {
+				return fmt.Errorf("gateway of IPv4 static address %d is not a valid IPv4 address", i)
+			}
+		}
 	}
 
 	return nil

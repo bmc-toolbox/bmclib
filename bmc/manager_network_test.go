@@ -283,6 +283,17 @@ func TestManagerEthernetInterfaceUpdateValidate(t *testing.T) {
 		return &out
 	}
 
+	static := func(address, gateway string) *[]ManagerIPv4StaticAddress {
+		entry := ManagerIPv4StaticAddress{Address: netip.MustParsePrefix(address)}
+		if gateway != "" {
+			entry.Gateway = netip.MustParseAddr(gateway)
+		}
+
+		return &[]ManagerIPv4StaticAddress{entry}
+	}
+	const badStatic = "IPv4 static address 0 is not a valid IPv4 address with a prefix length"
+	const badGateway = "gateway of IPv4 static address 0 is not a valid IPv4 address"
+
 	testCases := []struct {
 		name   string
 		update ManagerEthernetInterfaceUpdate
@@ -300,6 +311,11 @@ func TestManagerEthernetInterfaceUpdateValidate(t *testing.T) {
 		{name: "VLAN ID alone", update: ManagerEthernetInterfaceUpdate{VLANID: vlanID(285)}},
 		{name: "lowest VLAN ID", update: ManagerEthernetInterfaceUpdate{VLANEnabled: &on, VLANID: vlanID(1)}},
 		{name: "highest VLAN ID", update: ManagerEthernetInterfaceUpdate{VLANEnabled: &on, VLANID: vlanID(4094)}},
+		{name: "static address with a gateway", update: ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: static("10.0.0.5/24", "10.0.0.1")}},
+		{name: "static address without a gateway", update: ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: static("10.0.0.5/24", "")}},
+		{name: "static address, IPv4-mapped gateway", update: ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: static("10.0.0.5/24", "::ffff:10.0.0.1")}},
+		{name: "static address, /32", update: ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: static("10.0.0.5/32", "")}},
+		{name: "empty static address list clears", update: ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: &[]ManagerIPv4StaticAddress{}}},
 		{name: "nothing set", update: ManagerEthernetInterfaceUpdate{}, errMsg: "the update sets no property"},
 		{name: "empty host name", update: ManagerEthernetInterfaceUpdate{HostName: &empty}, errMsg: "host name is empty"},
 		{name: "zero address", update: ManagerEthernetInterfaceUpdate{StaticNameServers: &[]netip.Addr{netip.MustParseAddr("10.0.0.2"), {}}}, errMsg: "name server 1 is not a valid address"},
@@ -310,6 +326,15 @@ func TestManagerEthernetInterfaceUpdateValidate(t *testing.T) {
 		{name: "valid host name, bad address", update: ManagerEthernetInterfaceUpdate{HostName: &hostName, StaticNameServers: addrs("::")}, errMsg: "name server 0 is not a valid address"},
 		{name: "VLAN ID zero", update: ManagerEthernetInterfaceUpdate{VLANID: vlanID(0)}, errMsg: "VLAN ID 0 is out of range"},
 		{name: "VLAN ID 4095", update: ManagerEthernetInterfaceUpdate{VLANEnabled: &on, VLANID: vlanID(4095)}, errMsg: "VLAN ID 4095 is out of range"},
+		{name: "zero static address", update: ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: &[]ManagerIPv4StaticAddress{{}}}, errMsg: badStatic},
+		{name: "second static address is bad", update: ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: &[]ManagerIPv4StaticAddress{{Address: netip.MustParsePrefix("10.0.0.5/24")}, {}}}, errMsg: "IPv4 static address 1 is not"},
+		{name: "IPv6 static address", update: ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: static("2001:db8::5/64", "")}, errMsg: badStatic},
+		{name: "IPv4-mapped IPv6 static address", update: ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: &[]ManagerIPv4StaticAddress{{Address: netip.PrefixFrom(netip.MustParseAddr("::ffff:10.0.0.5"), 120)}}}, errMsg: badStatic},
+		{name: "unspecified static address", update: ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: static("0.0.0.0/24", "")}, errMsg: badStatic},
+		{name: "static address, prefix length 0", update: ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: static("10.0.0.5/0", "")}, errMsg: badStatic},
+		{name: "IPv6 gateway", update: ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: static("10.0.0.5/24", "2001:db8::1")}, errMsg: badGateway},
+		{name: "unspecified gateway", update: ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: static("10.0.0.5/24", "0.0.0.0")}, errMsg: badGateway},
+		{name: "valid host name, bad static address", update: ManagerEthernetInterfaceUpdate{HostName: &hostName, IPv4StaticAddresses: static("10.0.0.5/0", "")}, errMsg: badStatic},
 		{name: "negative VLAN ID", update: ManagerEthernetInterfaceUpdate{VLANID: vlanID(-1)}, errMsg: "VLAN ID -1 is out of range"},
 	}
 
