@@ -35,6 +35,16 @@ func (r *virtualMediaTester) EjectVirtualMedia(ctx context.Context, kind string)
 	return true, nil
 }
 
+func (r *virtualMediaTester) SetVirtualMediaSlot(ctx context.Context, slot, kind, mediaURL string) (ok bool, err error) {
+	if r.MakeErrorOut {
+		return ok, errors.New("setting virtual media slot failed")
+	}
+	if r.MakeNotOK {
+		return false, nil
+	}
+	return true, nil
+}
+
 func (r *virtualMediaTester) Name() string {
 	return "test provider"
 }
@@ -192,6 +202,90 @@ func TestEjectVirtualMediaFromInterfaces(t *testing.T) {
 				generic = []interface{}{&virtualMediaTester{}}
 			}
 			result, metadata, err := EjectVirtualMediaFromInterfaces(context.Background(), "CD", generic)
+			if tc.err != nil {
+				if err == nil {
+					t.Fatal("expected an error")
+				}
+				if diff := cmp.Diff(err.Error(), tc.err.Error()); diff != "" {
+					t.Fatal(diff)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if diff := cmp.Diff(result, tc.want); diff != "" {
+				t.Fatal(diff)
+			}
+			if diff := cmp.Diff(metadata.SuccessfulProvider, "test provider"); diff != "" {
+				t.Fatal(diff)
+			}
+		})
+	}
+}
+
+func TestSetVirtualMediaSlot(t *testing.T) {
+	testCases := map[string]struct {
+		makeErrorOut bool
+		makeNotOk    bool
+		want         bool
+		err          error
+		canceled     bool
+	}{
+		"success":                {want: true},
+		"not ok return":          {makeNotOk: true, err: &multierror.Error{Errors: []error{errors.New("provider: test provider, failed to set virtual media slot"), errors.New("failed to set virtual media slot")}}},
+		"error":                  {makeErrorOut: true, err: &multierror.Error{Errors: []error{errors.New("provider: test provider: setting virtual media slot failed"), errors.New("failed to set virtual media slot")}}},
+		"error context canceled": {makeErrorOut: true, err: &multierror.Error{Errors: []error{errors.New("context canceled")}}, canceled: true},
+	}
+
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			testImplementation := virtualMediaTester{MakeErrorOut: tc.makeErrorOut, MakeNotOK: tc.makeNotOk}
+			ctx, cancel := context.WithTimeout(context.Background(), time.Second*3)
+			defer cancel()
+			if tc.canceled {
+				cancel()
+			}
+			result, _, err := setVirtualMediaSlot(ctx, "USB1", "CD", "example.com/some.iso", []virtualMediaSlotSetterProvider{{"test provider", &testImplementation}})
+			if tc.err != nil {
+				if err == nil {
+					t.Fatal("expected an error")
+				}
+				if diff := cmp.Diff(err.Error(), tc.err.Error()); diff != "" {
+					t.Fatal(diff)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if diff := cmp.Diff(result, tc.want); diff != "" {
+				t.Fatal(diff)
+			}
+		})
+	}
+}
+
+func TestSetVirtualMediaSlotFromInterfaces(t *testing.T) {
+	testCases := map[string]struct {
+		err               error
+		badImplementation bool
+		want              bool
+	}{
+		"success":                  {want: true},
+		"no implementations found": {badImplementation: true, err: &multierror.Error{Errors: []error{errors.New("not a VirtualMediaSlotSetter implementation: *struct {}"), errors.New("no VirtualMediaSlotSetter implementations found")}}},
+	}
+
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			var generic []interface{}
+			if tc.badImplementation {
+				badImplementation := struct{}{}
+				generic = []interface{}{&badImplementation}
+			} else {
+				generic = []interface{}{&virtualMediaTester{}}
+			}
+			result, metadata, err := SetVirtualMediaSlotFromInterfaces(context.Background(), "USB1", "CD", "example.com/some.iso", generic)
 			if tc.err != nil {
 				if err == nil {
 					t.Fatal("expected an error")

@@ -627,6 +627,22 @@ func (c *Client) SetVirtualMedia(ctx context.Context, kind, mediaURL string) (ok
 	return ok, err
 }
 
+// SetVirtualMediaSlot sets the virtual media of one slot, the BMC's VirtualMedia resource whose Id
+// is slot, and leaves every other slot as it is: it ejects the slot's media, then inserts the media
+// of type kind streamed from mediaURL, unless mediaURL is empty. Unlike SetVirtualMedia it ejects
+// no other slot, so a BMC can hold several images at once, each in the slot its caller names. It
+// fails when the BMC has no such slot, or the slot does not take the kind.
+func (c *Client) SetVirtualMediaSlot(ctx context.Context, slot, kind, mediaURL string) (ok bool, err error) {
+	ctx, span := c.traceprovider.Tracer(pkgName).Start(ctx, "SetVirtualMediaSlot")
+	defer span.End()
+
+	ok, metadata, err := bmc.SetVirtualMediaSlotFromInterfaces(ctx, slot, kind, mediaURL, c.registry().GetDriverInterfaces())
+	c.setMetadata(metadata)
+	metadata.RegisterSpanAttributes(c.Auth.Host, span)
+
+	return ok, err
+}
+
 // EjectVirtualMedia ejects the virtual media of type kind from every slot that has it attached.
 func (c *Client) EjectVirtualMedia(ctx context.Context, kind string) (ok bool, err error) {
 	ctx, span := c.traceprovider.Tracer(pkgName).Start(ctx, "EjectVirtualMedia")

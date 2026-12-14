@@ -270,6 +270,11 @@ func (c *Conn) SetVirtualMedia(ctx context.Context, kind, mediaURL string) (ok b
 	return c.redfishwrapper.SetVirtualMedia(ctx, kind, mediaURL)
 }
 
+// SetVirtualMediaSlot sets the virtual media of one named slot, and leaves the others as they are
+func (c *Conn) SetVirtualMediaSlot(ctx context.Context, slot, kind, mediaURL string) (ok bool, err error) {
+	return c.redfishwrapper.SetVirtualMediaSlot(ctx, slot, kind, mediaURL)
+}
+
 // EjectVirtualMedia ejects the virtual media
 func (c *Conn) EjectVirtualMedia(ctx context.Context, kind string) (ok bool, err error) {
 	return c.redfishwrapper.EjectVirtualMedia(ctx, kind)

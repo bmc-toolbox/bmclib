@@ -2,6 +2,7 @@ package redfishwrapper
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -645,4 +646,248 @@ func TestSetVirtualMedia_EjectEverySlot(t *testing.T) {
 			})
 		}
 	}
+}
+
+// fakeVirtualMediaBMC serves virtual media slots that remember what is inserted, so a test can
+// make several calls in a row against one BMC.
+type fakeVirtualMediaBMC struct {
+	ids        []string
+	mediaTypes map[string]string
+	inserted   map[string]string // slot ID to the image it holds
+	failInsert map[string]bool
+	calls      []string // "insert <id>" or "eject <id>", in order
+}
+
+func (f *fakeVirtualMediaBMC) serve(t *testing.T) *httptest.Server {
+	t.Helper()
+
+	const base = "/redfish/v1/Systems/System.Embedded.1/VirtualMedia"
+	mux := http.NewServeMux()
+	mux.HandleFunc("/redfish/v1/", endpointFunc(t, "dell/serviceroot.json"))
+	mux.HandleFunc("/redfish/v1/Managers", endpointFunc(t, "dell/managers.json"))
+	mux.HandleFunc("/redfish/v1/Managers/iDRAC.Embedded.1", endpointFunc(t, "dell/manager.idrac.embedded.1.json"))
+	mux.HandleFunc("/redfish/v1/Systems", endpointFunc(t, "dell/systems.json"))
+	mux.HandleFunc("/redfish/v1/Systems/System.Embedded.1", endpointFunc(t, "dell/system.embedded.1.virtualmedia.json"))
+	mux.HandleFunc(base, func(w http.ResponseWriter, _ *http.Request) {
+		members := ""
+		for i, id := range f.ids {
+			if i > 0 {
+				members += ","
+			}
+			members += `{"@odata.id": "` + base + "/" + id + `"}`
+		}
+		_, _ = w.Write([]byte(`{"@odata.id": "` + base + `", "Members": [` + members + `]}`))
+	})
+	for _, id := range f.ids {
+		mux.HandleFunc(base+"/"+id, func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodGet {
+				f.calls = append(f.calls, r.Method+" "+id)
+				w.WriteHeader(http.StatusMethodNotAllowed)
+				return
+			}
+			image, inserted := f.inserted[id]
+			_, _ = w.Write([]byte(`{
+				"@odata.id": "` + base + "/" + id + `",
+				"Id": "` + id + `",
+				"Image": "` + image + `",
+				"Inserted": ` + map[bool]string{true: "true", false: "false"}[inserted] + `,
+				"MediaTypes": ` + f.mediaTypes[id] + `,
+				"Actions": {
+					"#VirtualMedia.EjectMedia": {"target": "` + base + "/" + id + `/Actions/VirtualMedia.EjectMedia"},
+					"#VirtualMedia.InsertMedia": {"target": "` + base + "/" + id + `/Actions/VirtualMedia.InsertMedia"}
+				}
+			}`))
+		})
+		mux.HandleFunc(base+"/"+id+"/Actions/VirtualMedia.EjectMedia", func(w http.ResponseWriter, _ *http.Request) {
+			f.calls = append(f.calls, "eject "+id)
+			delete(f.inserted, id)
+			w.WriteHeader(http.StatusNoContent)
+		})
+		mux.HandleFunc(base+"/"+id+"/Actions/VirtualMedia.InsertMedia", func(w http.ResponseWriter, r *http.Request) {
+			f.calls = append(f.calls, "insert "+id)
+			if f.failInsert[id] {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+			var body struct{ Image string }
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Errorf("decode InsertMedia body: %v", err)
+			}
+			f.inserted[id] = body.Image
+			w.WriteHeader(http.StatusNoContent)
+		})
+	}
+
+	return httptest.NewTLSServer(mux)
+}
+
+// usbSlots models a BMC whose two slots, USB1 and USB2, each list CD and
+// USBStick, and which has no Floppy.
+func usbSlots() *fakeVirtualMediaBMC {
+	return &fakeVirtualMediaBMC{
+		ids:        []string{"USB1", "USB2"},
+		mediaTypes: map[string]string{"USB1": `["CD", "USBStick"]`, "USB2": `["CD", "USBStick"]`},
+		inserted:   map[string]string{},
+	}
+}
+
+// supermicroSlots models a Supermicro BMC whose VirtualMedia1 takes CD alone, and whose
+// VirtualMedia2 and VirtualMedia3 take CD, Floppy and USBStick.
+func supermicroSlots() *fakeVirtualMediaBMC {
+	return &fakeVirtualMediaBMC{
+		ids: []string{"VirtualMedia1", "VirtualMedia2", "VirtualMedia3"},
+		mediaTypes: map[string]string{
+			"VirtualMedia1": `["CD", "DVD"]`,
+			"VirtualMedia2": `["CD", "DVD", "Floppy", "USBStick"]`,
+			"VirtualMedia3": `["CD", "DVD", "Floppy", "USBStick"]`,
+		},
+		inserted: map[string]string{},
+	}
+}
+
+func TestSetVirtualMediaSlot(t *testing.T) {
+	const (
+		iso    = "http://example.com/boot.iso"
+		config = "http://example.com/config.img"
+		stale  = "http://example.com/stale.iso"
+	)
+
+	type set struct {
+		slot, kind, mediaURL string
+	}
+
+	tests := map[string]struct {
+		bmc          *fakeVirtualMediaBMC
+		sets         []set
+		wantErr      string // for the last call; the others must succeed
+		wantInserted map[string]string
+		wantCalls    []string
+	}{
+		"usb slots: each image goes into the slot named, in the order given": {
+			bmc:          usbSlots(),
+			sets:         []set{{"USB2", "USBStick", config}, {"USB1", "CD", iso}},
+			wantInserted: map[string]string{"USB2": config, "USB1": iso},
+			wantCalls:    []string{"insert USB2", "insert USB1"},
+		},
+		"usb slots: an insert ejects its own slot's media first, and no other slot's": {
+			bmc: func() *fakeVirtualMediaBMC {
+				b := usbSlots()
+				b.inserted["USB1"] = stale
+				b.inserted["USB2"] = stale
+				return b
+			}(),
+			sets:         []set{{"USB2", "USBStick", config}},
+			wantInserted: map[string]string{"USB1": stale, "USB2": config},
+			wantCalls:    []string{"eject USB2", "insert USB2"},
+		},
+		"usb slots: no media URL ejects the slot alone": {
+			bmc: func() *fakeVirtualMediaBMC {
+				b := usbSlots()
+				b.inserted["USB1"] = iso
+				b.inserted["USB2"] = config
+				return b
+			}(),
+			sets:         []set{{"USB1", "CD", ""}},
+			wantInserted: map[string]string{"USB2": config},
+			wantCalls:    []string{"eject USB1"},
+		},
+		"usb slots: an empty slot's eject does nothing": {
+			bmc:       usbSlots(),
+			sets:      []set{{"USB1", "CD", ""}},
+			wantCalls: nil,
+		},
+		"usb slots: no Floppy": {
+			bmc:       usbSlots(),
+			sets:      []set{{"USB2", "Floppy", config}},
+			wantErr:   "virtual media slot USB2 does not take Floppy",
+			wantCalls: nil,
+		},
+		"usb slots: no such slot": {
+			bmc:       usbSlots(),
+			sets:      []set{{"USB3", "CD", iso}},
+			wantErr:   `no virtual media slot "USB3": the slots are [USB1 USB2]`,
+			wantCalls: nil,
+		},
+		"usb slots: a slot that refuses the media fails, and no other slot is tried": {
+			bmc: func() *fakeVirtualMediaBMC {
+				b := usbSlots()
+				b.failInsert = map[string]bool{"USB1": true}
+				return b
+			}(),
+			sets:      []set{{"USB1", "CD", iso}},
+			wantErr:   "USB1: insert",
+			wantCalls: []string{"insert USB1", "insert USB1", "insert USB1"},
+		},
+		"supermicro: the CD into VirtualMedia1, then a Floppy into VirtualMedia2": {
+			bmc:          supermicroSlots(),
+			sets:         []set{{"VirtualMedia1", "CD", iso}, {"VirtualMedia2", "Floppy", config}},
+			wantInserted: map[string]string{"VirtualMedia1": iso, "VirtualMedia2": config},
+			wantCalls:    []string{"insert VirtualMedia1", "insert VirtualMedia2"},
+		},
+		"supermicro: VirtualMedia1 takes no Floppy": {
+			bmc:       supermicroSlots(),
+			sets:      []set{{"VirtualMedia1", "Floppy", config}},
+			wantErr:   "virtual media slot VirtualMedia1 does not take Floppy",
+			wantCalls: nil,
+		},
+	}
+
+	for name, tc := range tests {
+		t.Run(name, func(t *testing.T) {
+			server := tc.bmc.serve(t)
+			defer server.Close()
+
+			parsedURL, err := url.Parse(server.URL)
+			require.NoError(t, err)
+
+			ctx := context.Background()
+			client := NewClient(parsedURL.Hostname(), parsedURL.Port(), "", "", WithBasicAuthEnabled(true))
+			require.NoError(t, client.Open(ctx))
+			defer client.Close(ctx)
+
+			for i, in := range tc.sets {
+				ok, err := client.SetVirtualMediaSlot(ctx, in.slot, in.kind, in.mediaURL)
+				if i == len(tc.sets)-1 && tc.wantErr != "" {
+					require.Error(t, err)
+					assert.Contains(t, err.Error(), tc.wantErr)
+					assert.False(t, ok)
+					continue
+				}
+				require.NoError(t, err, "call %d (%s %s)", i, in.slot, in.kind)
+				assert.True(t, ok)
+			}
+
+			if tc.wantInserted == nil {
+				tc.wantInserted = map[string]string{}
+			}
+			assert.Equal(t, tc.wantInserted, tc.bmc.inserted)
+			assert.Equal(t, tc.wantCalls, tc.bmc.calls)
+		})
+	}
+}
+
+// SetVirtualMedia keeps ejecting every slot of the kind, so the second image
+// ejects the first when both slots list its kind. SetVirtualMediaSlot exists for this case.
+func TestSetVirtualMedia_SecondImageEjectsFirst(t *testing.T) {
+	bmc := usbSlots()
+	server := bmc.serve(t)
+	defer server.Close()
+
+	parsedURL, err := url.Parse(server.URL)
+	require.NoError(t, err)
+
+	ctx := context.Background()
+	client := NewClient(parsedURL.Hostname(), parsedURL.Port(), "", "", WithBasicAuthEnabled(true))
+	require.NoError(t, client.Open(ctx))
+	defer client.Close(ctx)
+
+	ok, err := client.SetVirtualMedia(ctx, "USBStick", "http://example.com/config.img")
+	require.NoError(t, err)
+	assert.True(t, ok)
+	ok, err = client.SetVirtualMedia(ctx, "CD", "http://example.com/boot.iso")
+	require.NoError(t, err)
+	assert.True(t, ok)
+
+	assert.Equal(t, map[string]string{"USB1": "http://example.com/boot.iso"}, bmc.inserted)
+	assert.Equal(t, []string{"insert USB1", "eject USB1", "insert USB1"}, bmc.calls)
 }
