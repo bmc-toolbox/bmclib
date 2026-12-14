@@ -75,6 +75,9 @@ func TestGetManagerEthernetInterfaces(t *testing.T) {
 		IPv6Addresses: []bmc.ManagerIPv6Address{
 			{Address: "fe80::d28e:79ff:feb3:701a", PrefixLength: 64, Origin: "LinkLocal"},
 		},
+		IPv4StaticAddresses: []bmc.ManagerIPv4Address{
+			{Address: "10.0.0.5", SubnetMask: "255.255.255.0", Gateway: "10.0.0.1"},
+		},
 		DHCPv4Enabled:     false,
 		VLANEnabled:       false,
 		VLANID:            1,

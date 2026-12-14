@@ -346,19 +346,32 @@ func toManagerEthernetInterface(eth *schemas.EthernetInterface) bmc.ManagerEther
 	if len(eth.StaticNameServers) > 0 {
 		out.StaticNameServers = append([]string(nil), eth.StaticNameServers...)
 	}
-	for _, a := range eth.IPv4Addresses {
-		out.IPv4Addresses = append(out.IPv4Addresses, bmc.ManagerIPv4Address{
-			Address:    a.Address,
-			SubnetMask: a.SubnetMask,
-			Gateway:    a.Gateway,
-			Origin:     string(a.AddressOrigin),
-		})
-	}
+	out.IPv4Addresses = toManagerIPv4Addresses(eth.IPv4Addresses)
+	out.IPv4StaticAddresses = toManagerIPv4Addresses(eth.IPv4StaticAddresses)
 	for _, a := range eth.IPv6Addresses {
 		out.IPv6Addresses = append(out.IPv6Addresses, bmc.ManagerIPv6Address{
 			Address:      a.Address,
 			PrefixLength: int(a.PrefixLength),
 			Origin:       string(a.AddressOrigin),
+		})
+	}
+
+	return out
+}
+
+// toManagerIPv4Addresses maps Redfish IPv4 addresses to the bmclib representation, nil for none.
+func toManagerIPv4Addresses(addresses []schemas.IPv4Address) []bmc.ManagerIPv4Address {
+	if len(addresses) == 0 {
+		return nil
+	}
+
+	out := make([]bmc.ManagerIPv4Address, 0, len(addresses))
+	for _, a := range addresses {
+		out = append(out, bmc.ManagerIPv4Address{
+			Address:    a.Address,
+			SubnetMask: a.SubnetMask,
+			Gateway:    a.Gateway,
+			Origin:     string(a.AddressOrigin),
 		})
 	}
 

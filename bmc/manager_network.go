@@ -48,6 +48,10 @@ type ManagerEthernetInterface struct {
 	// IPv4Addresses and IPv6Addresses are the addresses currently assigned to the interface.
 	IPv4Addresses []ManagerIPv4Address
 	IPv6Addresses []ManagerIPv6Address
+	// IPv4StaticAddresses are the statically configured IPv4 addresses, as the BMC reports them;
+	// with DHCP enabled they may differ from the addresses in use. Empty when none are configured
+	// or the BMC does not report the property.
+	IPv4StaticAddresses []ManagerIPv4Address
 	// DHCPv4Enabled reports whether IPv4 addressing is obtained through DHCP.
 	DHCPv4Enabled bool
 	// VLANEnabled and VLANID describe the VLAN tag of the interface; VLANID is 0 when untagged.
