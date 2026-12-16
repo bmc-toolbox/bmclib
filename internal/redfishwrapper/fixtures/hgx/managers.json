@@ -1,0 +1,17 @@
+{
+    "@odata.type": "#ManagerCollection.ManagerCollection",
+    "@odata.id": "/redfish/v1/Managers",
+    "Name": "Manager Collection",
+    "Members@odata.count": 3,
+    "Members": [
+        {
+            "@odata.id": "/redfish/v1/Managers/HGX_BMC_0"
+        },
+        {
+            "@odata.id": "/redfish/v1/Managers/HGX_FabricManager_0"
+        },
+        {
+            "@odata.id": "/redfish/v1/Managers/Self"
+        }
+    ]
+}

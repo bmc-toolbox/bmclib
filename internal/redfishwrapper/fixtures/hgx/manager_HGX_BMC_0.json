@@ -1,0 +1,22 @@
+{
+    "@odata.type": "#Manager.v1_15_0.Manager",
+    "@odata.id": "/redfish/v1/Managers/HGX_BMC_0",
+    "Id": "HGX_BMC_0",
+    "Name": "OpenBmc Manager",
+    "Description": "Baseboard Management Controller",
+    "ManagerType": "BMC",
+    "Model": "OpenBmc",
+    "FirmwareVersion": "REDACTED",
+    "Links": {
+        "ManagerForChassis": [
+            {
+                "@odata.id": "/redfish/v1/Chassis/HGX_BMC_0"
+            }
+        ],
+        "ManagerForServers": [
+            {
+                "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0"
+            }
+        ]
+    }
+}

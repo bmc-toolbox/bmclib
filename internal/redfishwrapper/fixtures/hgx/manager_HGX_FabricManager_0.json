@@ -1,0 +1,15 @@
+{
+    "@odata.type": "#Manager.v1_13_0.Manager",
+    "@odata.id": "/redfish/v1/Managers/HGX_FabricManager_0",
+    "Id": "HGX_FabricManager_0",
+    "Name": "HGX_FabricManager_0",
+    "Description": "NVIDIA Fabric Manager",
+    "ManagerType": "Service",
+    "Links": {
+        "ManagerForSwitches": [
+            {
+                "@odata.id": "/redfish/v1/Fabrics/HGX_NVLinkFabric_0/Switches/NVSwitch_0"
+            }
+        ]
+    }
+}
