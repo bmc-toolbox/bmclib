@@ -81,6 +81,36 @@ func (c *Client) Inventory(ctx context.Context, failOnError bool) (device *commo
 	return device, nil
 }
 
+// ChassisInventory collects hardware and firmware inventory for every system in the chassis.
+func (c *Client) ChassisInventory(ctx context.Context, failOnError bool) (chassis *common.Chassis, err error) {
+	updateService, err := c.UpdateService()
+	if err != nil && failOnError {
+		return nil, errors.Wrap(bmclibErrs.ErrRedfishSoftwareInventory, err.Error())
+	}
+
+	softwareInventory := []*schemas.SoftwareInventory{}
+
+	if updateService != nil {
+		// nolint
+		softwareInventory, err = updateService.FirmwareInventory()
+		if err != nil && failOnError {
+			return nil, errors.Wrap(bmclibErrs.ErrRedfishSoftwareInventory, err.Error())
+		}
+	}
+
+	// initialize chassis to be populated with inventory
+	newChassis := common.NewChassis()
+	chassis = &newChassis
+
+	// populate one device per System
+	err = c.chassisSystemAttributes(chassis, failOnError, softwareInventory)
+	if err != nil && failOnError {
+		return nil, err
+	}
+
+	return chassis, nil
+}
+
 // DeviceVendorModel returns the device vendor and model attributes
 
 // bmcManager returns the BMC that manages the selected system, or nil when no
@@ -262,9 +292,55 @@ func (c *Client) systemAttributes(device *common.Device, failOnError bool, softw
 	return nil
 }
 
+func (c *Client) chassisSystemAttributes(chassis *common.Chassis, failOnError bool, softwareInventory []*schemas.SoftwareInventory) (err error) {
+	sys, err := c.Systems()
+	if err != nil {
+		return err
+	}
+
+	type collectorFuncs []func(
+		sys *schemas.ComputerSystem,
+		device *common.Device,
+		softwareInventory []*schemas.SoftwareInventory,
+	) error
+
+	// slice of collector methods
+	funcs := collectorFuncs{
+		c.collectCPUs,
+		c.collectDIMMs,
+		c.collectDrives,
+		c.collectBIOS,
+		c.collectNICs,
+		c.collectTPMs,
+		c.collectStorageControllers,
+	}
+
+	for _, s := range sys {
+		newDevice := common.NewDevice()
+
+		newDevice.Vendor = s.Manufacturer
+		newDevice.Model = s.Model
+		newDevice.Serial = s.SerialNumber
+
+		// execute collector methods
+		for _, f := range funcs {
+
+			err := f(s, &newDevice, softwareInventory)
+			if err != nil && failOnError {
+				return err
+			}
+		}
+
+		chassis.Devices = append(chassis.Devices, &newDevice)
+
+	}
+
+	return nil
+}
+
 // firmwareInventory looks up the redfish inventory for objects that
 // match - 1. slug, 2. id
-// and returns the intalled or previous firmware for objects that matched
+// and returns the installed or previous firmware for objects that matched
 //
 // slug - the component slug constant
 // id - the component ID

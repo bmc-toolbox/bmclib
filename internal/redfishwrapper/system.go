@@ -69,6 +69,16 @@ func (c *Client) System() (*schemas.ComputerSystem, error) {
 	return c.matchingSystem(systems)
 }
 
+// Systems returns every system this service lists. Unlike System, it applies
+// neither the system name nor the system selector.
+func (c *Client) Systems() ([]*schemas.ComputerSystem, error) {
+	if err := c.SessionActive(); err != nil {
+		return nil, errors.Wrap(bmclibErrs.ErrNotAuthenticated, err.Error())
+	}
+
+	return c.client.Service.Systems()
+}
+
 // Manager gets the manager instances of this service. It matches the manager
 // to the system name if one is set in the client. If no system name is set
 // and there is only one manager it returns that manager. Otherwise it returns
