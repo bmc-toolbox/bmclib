@@ -1,0 +1,20 @@
+{
+  "@odata.type": "#NetworkDeviceFunction.v1_11_0.NetworkDeviceFunction",
+  "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/2/NetworkDeviceFunctions/2",
+  "Id": "2",
+  "Name": "Network Device Function 2",
+  "NetDevFuncType": "Ethernet",
+  "DeviceEnabled": true,
+  "Ethernet": {
+    "MACAddress": "02:00:00:00:00:04"
+  },
+  "Links": {
+    "PCIeFunction": {
+      "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/NIC2/PCIeFunctions/2"
+    },
+    "PhysicalNetworkPortAssignment": {
+      "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/2/Ports/2"
+    }
+  },
+  "@odata.etag": "\"e9d4fd13c5391096d39fd634d070bf4b\""
+}

@@ -1,0 +1,46 @@
+{
+  "@odata.type": "#Chassis.v1_27_0.Chassis",
+  "@odata.id": "/redfish/v1/Chassis/NVMeSSD.1.Group.0.StorageBackplane",
+  "Id": "NVMeSSD.1.Group.0.StorageBackplane",
+  "Name": "Backplane",
+  "ChassisType": "StorageEnclosure",
+  "Model": "Backplane",
+  "SerialNumber": null,
+  "PartNumber": null,
+  "Manufacturer": "Supermicro",
+  "PowerState": "On",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "Drives": {
+    "@odata.id": "/redfish/v1/Chassis/NVMeSSD.1.Group.0.StorageBackplane/Drives"
+  },
+  "Links": {
+    "ComputerSystems": [
+      {
+        "@odata.id": "/redfish/v1/Systems/1"
+      }
+    ],
+    "ManagedBy": [
+      {
+        "@odata.id": "/redfish/v1/Managers/1"
+      }
+    ],
+    "Storage": [
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Storage/NVMeSSD"
+      }
+    ],
+    "Drives": []
+  },
+  "Oem": {
+    "Supermicro": {
+      "@odata.type": "#SmcChassisExtensions.v1_0_1.Chassis",
+      "CPLD_ID": "2930",
+      "Rev": "02",
+      "DC": "293002"
+    }
+  },
+  "@odata.etag": "\"dfc6748435ea3a671e044f9dab7d6cb7\""
+}

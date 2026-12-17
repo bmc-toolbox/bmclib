@@ -1,0 +1,37 @@
+{
+  "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
+  "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/1",
+  "Id": "1",
+  "Name": "AOC LAN 1",
+  "Description": "( MCX755106AS-HEAT #1)",
+  "InterfaceEnabled": null,
+  "LinkStatus": "LinkDown",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "MACAddress": "02:00:00:00:00:01",
+  "SpeedMbps": 0,
+  "FQDN": null,
+  "HostName": null,
+  "NameServers": [],
+  "IPv4Addresses": [
+    {
+      "Address": null,
+      "SubnetMask": null,
+      "Gateway": null,
+      "AddressOrigin": null
+    }
+  ],
+  "VLANs": {
+    "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/1/VLANs"
+  },
+  "Links": {
+    "NetworkDeviceFunctions": [
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/1/NetworkDeviceFunctions/1"
+      }
+    ]
+  },
+  "@odata.etag": "\"3f72dfd7a9e1cb9d2cab58ff52f38d95\""
+}

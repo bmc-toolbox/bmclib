@@ -1,0 +1,63 @@
+{
+  "@odata.type": "#NetworkAdapter.v1_12_1.NetworkAdapter",
+  "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/3",
+  "Id": "3",
+  "Name": "Network Adapter 3",
+  "Description": "Network Adapter 3",
+  "Manufacturer": "Supermicro",
+  "Model": "AOM-GP805-IO",
+  "PartNumber": "AOM-GP805-IO",
+  "SerialNumber": "FAKE00000005",
+  "Ports": {
+    "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/3/Ports"
+  },
+  "NetworkDeviceFunctions": {
+    "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/3/NetworkDeviceFunctions"
+  },
+  "Controllers": [
+    {
+      "FirmwarePackageVersion": "0.0.0",
+      "PCIeInterface": {
+        "MaxPCIeType": null,
+        "PCIeType": "Gen3",
+        "LanesInUse": 4,
+        "MaxLanes": 4
+      },
+      "Location": {
+        "PartLocation": {
+          "LocationOrdinalValue": 0,
+          "LocationType": "Slot",
+          "ServiceLabel": "System Slot 0"
+        }
+      },
+      "ControllerCapabilities": {
+        "NetworkPortCount": 2,
+        "NetworkDeviceFunctionCount": 2
+      },
+      "Links": {
+        "NetworkDeviceFunctions": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/3/NetworkDeviceFunctions/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/3/NetworkDeviceFunctions/2"
+          }
+        ],
+        "Ports": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/3/Ports/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/3/Ports/2"
+          }
+        ],
+        "PCIeDevices": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/NIC3"
+          }
+        ]
+      }
+    }
+  ],
+  "@odata.etag": "\"2fea4b1ff07d36811bf1bd2bb6b8ddda\""
+}

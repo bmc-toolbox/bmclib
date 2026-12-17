@@ -1,0 +1,249 @@
+{
+  "@odata.type": "#ChassisCollection.ChassisCollection",
+  "@odata.id": "/redfish/v1/Chassis",
+  "Name": "Chassis Collection",
+  "Members@odata.count": 80,
+  "Members": [
+    {
+      "@odata.id": "/redfish/v1/Chassis/1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HA-RAID.0.StorageEnclosure.0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/NVMeSSD.0.Group.0.StorageBackplane"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/NVMeSSD.1.Group.0.StorageBackplane"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_BMC_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_Chassis_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_4"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_5"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_6"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_7"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_SMA_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_SMA_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_SMA_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_SMA_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ERoT_BMC_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ERoT_FPGA_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ERoT_NVLinkManagementNIC_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ERoT_NVSwitch_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ERoT_NVSwitch_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_FPGA_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_4"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_5"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_6"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_7"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_SXM_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_SXM_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_SXM_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_SXM_4"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_SXM_5"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_SXM_6"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_SXM_7"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_SXM_8"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_4"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_5"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_6"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_7"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_SMA_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_SMA_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_SMA_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_SMA_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_GPU_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_GPU_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_GPU_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_GPU_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_GPU_4"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_GPU_5"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_GPU_6"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_GPU_7"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_SXM_SMA_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_SXM_SMA_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_SXM_SMA_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_SXM_SMA_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_SXM_SMA_4"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_SXM_SMA_5"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_SXM_SMA_6"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_SXM_SMA_7"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_NVLinkManagementNIC_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_NVSwitch_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_NVSwitch_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_OSFP_Board_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_SXM_SMA_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_SXM_SMA_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_SXM_SMA_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_SXM_SMA_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_SXM_SMA_4"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_SXM_SMA_5"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_SXM_SMA_6"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HGX_SXM_SMA_7"
+    }
+  ],
+  "@odata.etag": "\"ea96b264c512dfb207378d421c5e3302\""
+}

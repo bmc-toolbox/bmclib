@@ -1,0 +1,35 @@
+{
+  "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors",
+  "@odata.type": "#ProcessorCollection.ProcessorCollection",
+  "Members": [
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/FPGA_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_4"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_5"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_6"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_7"
+    }
+  ],
+  "Members@odata.count": 9,
+  "Name": "Processor Collection"
+}

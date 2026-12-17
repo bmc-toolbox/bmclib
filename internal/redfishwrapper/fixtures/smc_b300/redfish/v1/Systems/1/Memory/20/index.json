@@ -1,0 +1,79 @@
+{
+  "@odata.type": "#Memory.v1_21_0.Memory",
+  "@odata.id": "/redfish/v1/Systems/1/Memory/20",
+  "Id": "20",
+  "Name": "Memory",
+  "AllowedSpeedsMHz": [
+    6400
+  ],
+  "BaseModuleType": "RDIMM",
+  "BusWidthBits": 80,
+  "ConfigurationLocked": true,
+  "CacheSizeMiB": 13606324,
+  "CapacityMiB": 65536,
+  "DataWidthBits": 64,
+  "DeviceLocator": "P1-DIMMG1",
+  "ErrorCorrection": "MultiBitECC",
+  "Links": {
+    "Processors": [
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Processors/1"
+      }
+    ],
+    "Chassis": {
+      "@odata.id": "/redfish/v1/Chassis/1"
+    }
+  },
+  "Location": {
+    "PartLocation": {
+      "LocationType": "Slot",
+      "ServiceLabel": "P1-DIMMG1"
+    }
+  },
+  "MaxTDPMilliWatts": [
+    134000
+  ],
+  "Manufacturer": "Samsung",
+  "MemoryDeviceType": "DDR5",
+  "MemoryLocation": {
+    "Socket": 0,
+    "MemoryController": 0,
+    "Channel": 6,
+    "Slot": 0
+  },
+  "MemoryMedia": [
+    "DRAM"
+  ],
+  "MemoryType": "DRAM",
+  "Metrics": {
+    "@odata.id": "/redfish/v1/Systems/1/Memory/20/MemoryMetrics"
+  },
+  "Enabled": true,
+  "LogicalSizeMiB": 13606332,
+  "MemorySubsystemControllerManufacturerID": "0x0000",
+  "MemorySubsystemControllerProductID": "0x0000",
+  "ModuleManufacturerID": "0xCE00",
+  "ModuleProductID": "0xCE00",
+  "NonVolatileSizeMiB": 0,
+  "FirmwareRevision": "0000",
+  "VolatileSizeMiB": 65536,
+  "OperatingMemoryModes": [
+    "Volatile"
+  ],
+  "OperatingSpeedMhz": 5200,
+  "PartNumber": "MDRR644QDBC2-3D000",
+  "RankCount": 20,
+  "SecurityCapabilities": {
+    "ConfigurationLockCapable": false,
+    "DataLockCapable": false
+  },
+  "SerialNumber": "FAKE00000000000069",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "EnvironmentMetrics": {
+    "@odata.id": "/redfish/v1/Systems/1/Memory/20/EnvironmentMetrics"
+  },
+  "@odata.etag": "\"89c48a15ef3d4181967ca7e6a9150c28\""
+}

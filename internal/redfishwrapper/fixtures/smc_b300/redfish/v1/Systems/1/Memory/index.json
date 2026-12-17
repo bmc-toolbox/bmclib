@@ -1,0 +1,106 @@
+{
+  "@odata.type": "#MemoryCollection.MemoryCollection",
+  "@odata.id": "/redfish/v1/Systems/1/Memory",
+  "Name": "Memory Collection",
+  "Description": "Memory Collection",
+  "Members@odata.count": 32,
+  "Members": [
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/2"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/3"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/4"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/5"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/6"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/7"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/8"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/9"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/10"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/11"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/12"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/13"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/14"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/15"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/16"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/17"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/18"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/19"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/20"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/21"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/22"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/23"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/24"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/25"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/26"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/27"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/28"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/29"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/30"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/31"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Memory/32"
+    }
+  ],
+  "@odata.etag": "\"3631517510c27da8ff4a7f4e04b235be\""
+}

@@ -1,0 +1,24 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/NIC3",
+  "Id": "NIC3",
+  "Name": "NIC3 System Slot 0 AOM-GP805-IO",
+  "Manufacturer": "Supermicro",
+  "Version": "0.0.0",
+  "Updateable": false,
+  "WriteProtected": true,
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [
+    {
+      "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/NIC3"
+    }
+  ],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"ce6ea5db33329c11e378e5298ca1492c\""
+}

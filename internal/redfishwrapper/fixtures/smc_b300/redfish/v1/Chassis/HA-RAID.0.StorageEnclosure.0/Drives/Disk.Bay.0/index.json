@@ -1,0 +1,63 @@
+{
+  "@odata.type": "#Drive.v1_21_0.Drive",
+  "@odata.id": "/redfish/v1/Chassis/HA-RAID.0.StorageEnclosure.0/Drives/Disk.Bay.0",
+  "Id": "Disk.Bay.0",
+  "Name": "Disk.Bay.0",
+  "Manufacturer": "Samsung",
+  "SerialNumber": "FAKE0000000006",
+  "Model": "SAMSUNG MZ1L21T9HCLS-00A07",
+  "Revision": "GDC7502Q",
+  "StatusIndicator": "OK",
+  "FailurePredicted": false,
+  "MediaType": "SSD",
+  "RotationSpeedRPM": null,
+  "CapacityBytes": 1919816826880,
+  "BlockSizeBytes": 512,
+  "CapableSpeedGbs": 16,
+  "NegotiatedSpeedGbs": 16,
+  "Protocol": "SAS",
+  "HotspareType": "None",
+  "PhysicalLocation": {
+    "PartLocation": {
+      "LocationType": "Bay",
+      "LocationOrdinalValue": 0
+    }
+  },
+  "PredictedMediaLifeLeftPercent": null,
+  "EncryptionStatus": "Unencrypted",
+  "EncryptionAbility": "Other",
+  "Oem": {
+    "Supermicro": {
+      "@odata.type": "#SmcDriveExtensions.v1_0_2.Drive",
+      "Temperature": 44,
+      "OtherErrCount": 0,
+      "SmartEventReceived": 0,
+      "MediaErrCount": 0,
+      "FirmwareState": "drive is exposed and controlled by host"
+    }
+  },
+  "Operations": [],
+  "IndicatorLED": "Off",
+  "LocationIndicatorActive": false,
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "Links": {
+    "Volumes": []
+  },
+  "Actions": {
+    "Oem": {
+      "#SupermicroDrive.DeleteJBOD": {
+        "target": "/redfish/v1/Chassis/HA-RAID.0.StorageEnclosure.0/Drives/Disk.Bay.0/Actions/Oem/SupermicroDrive.DeleteJBOD"
+      },
+      "#SupermicroDrive.MakeUnConfigGood": {
+        "target": "/redfish/v1/Chassis/HA-RAID.0.StorageEnclosure.0/Drives/Disk.Bay.0/Actions/Oem/SupermicroDrive.MakeUnConfigGood"
+      }
+    },
+    "#Drive.SecureErase": {
+      "target": "/redfish/v1/Chassis/HA-RAID.0.StorageEnclosure.0/Drives/Disk.Bay.0/Actions/Drive.SecureErase"
+    }
+  },
+  "@odata.etag": "\"a36a415fce2e6d793a903071dea85ce8\""
+}

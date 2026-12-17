@@ -1,0 +1,334 @@
+{
+  "@Redfish.Settings": {
+    "@odata.type": "#Settings.v1_3_3.Settings",
+    "SettingsObject": {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_7/Settings"
+    }
+  },
+  "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_7",
+  "@odata.type": "#Processor.v1_20_0.Processor",
+  "BaseSpeedMHz": 1095,
+  "EnvironmentMetrics": {
+    "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_7/EnvironmentMetrics"
+  },
+  "FirmwareVersion": "0.0.0",
+  "Id": "GPU_7",
+  "Links": {
+    "Chassis": {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_7"
+    },
+    "Memory": [
+      {
+        "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Memory/GPU_7_DRAM_0"
+      }
+    ],
+    "PCIeDevice": {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_7/PCIeDevices/GPU_7"
+    },
+    "PCIeFunctions": [
+      {
+        "@odata.id": "/redfish/v1/Chassis/HGX_GPU_7/PCIeDevices/GPU_7/PCIeFunctions/0"
+      }
+    ]
+  },
+  "Location": {
+    "PartLocation": {
+      "LocationType": "Embedded",
+      "ServiceLabel": "GPU7"
+    }
+  },
+  "Manufacturer": "NVIDIA",
+  "MaxSpeedMHz": 2032,
+  "MemorySummary": {
+    "ECCModeEnabled": true,
+    "Metrics": {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_7/MemorySummary/MemoryMetrics"
+    },
+    "TotalMemorySizeMiB": 275040
+  },
+  "Metrics": {
+    "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_7/ProcessorMetrics"
+  },
+  "MinSpeedMHz": 120,
+  "Model": "NVIDIA B300 SXM6 AC",
+  "Name": "Processor",
+  "Oem": {
+    "Nvidia": {
+      "@odata.type": "#NvidiaProcessor.v1_6_0.NvidiaGPU",
+      "CCDevModeEnabled": false,
+      "CCModeEnabled": false,
+      "DOEReconfigPermissions": {
+        "BAR0Firewall": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "BAR0TypeConfig": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "CCDevMode": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "CCMode": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "ClockLimit": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "ECCEnable": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "EDPpScalingFactor": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "ForceTestCoupling": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "FusingMode": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "HBMFrequencyChange": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "HULKLicenseUpdate": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "InSystemTest": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "NVLinkDisable": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "PCIeVFConfiguration": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "PowerSmoothingPrivilegeLevel1": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "PowerSmoothingPrivilegeLevel2": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "RowRemappingAllowed": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "RowRemappingFeature": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "TGPCurrentLimit": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "TGPMaxLimit": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "TGPMinLimit": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "TGPRatedLimit": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        }
+      },
+      "DefaultBoostClockSpeedMHz": 2032,
+      "ErrorInjection": {
+        "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_7/Oem/Nvidia/ErrorInjection"
+      },
+      "InbandReconfigPermissions": {
+        "BAR0Firewall": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": true
+        },
+        "BAR0TypeConfig": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "CCDevMode": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": true
+        },
+        "CCMode": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": true
+        },
+        "ClockLimit": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": true
+        },
+        "ECCEnable": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": true,
+          "AllowPersistentConfig": true
+        },
+        "EDPpScalingFactor": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "ForceTestCoupling": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": true
+        },
+        "FusingMode": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "HBMFrequencyChange": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": true
+        },
+        "HULKLicenseUpdate": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": true
+        },
+        "InSystemTest": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": true,
+          "AllowPersistentConfig": false
+        },
+        "NVLinkDisable": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": true,
+          "AllowPersistentConfig": true
+        },
+        "PCIeVFConfiguration": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": true,
+          "AllowPersistentConfig": false
+        },
+        "PowerSmoothingPrivilegeLevel1": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "PowerSmoothingPrivilegeLevel2": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": false
+        },
+        "RowRemappingAllowed": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": true
+        },
+        "RowRemappingFeature": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": true,
+          "AllowPersistentConfig": false
+        },
+        "TGPCurrentLimit": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": true
+        },
+        "TGPMaxLimit": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": true
+        },
+        "TGPMinLimit": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": true
+        },
+        "TGPRatedLimit": {
+          "AllowFLRPersistentConfig": false,
+          "AllowOneShotConfig": false,
+          "AllowPersistentConfig": true
+        }
+      },
+      "MIGModeEnabled": false,
+      "PowerSmoothing": {
+        "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_7/Oem/Nvidia/PowerSmoothing"
+      },
+      "ProcessorResetMetrics": {
+        "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_7/Oem/Nvidia/ProcessorResetMetrics"
+      },
+      "TotalNumberNVLinks": 18,
+      "WorkloadPowerProfile": {
+        "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_7/Oem/Nvidia/WorkloadPowerProfile"
+      }
+    }
+  },
+  "OperatingSpeedMHz": 2032,
+  "OperatingSpeedRangeMHz": {
+    "AllowableMax": 2032,
+    "AllowableMin": 120,
+    "DataSourceUri": "/redfish/v1/Chassis/HGX_GPU_7/Controls/ClockLimit_0",
+    "SettingMax": 4294967295,
+    "SettingMin": 4294967295
+  },
+  "PartNumber": "3182-887-A1",
+  "Ports": {
+    "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_7/Ports"
+  },
+  "ProcessorType": "GPU",
+  "SerialNumber": "FAKE000000023",
+  "SpeedLimitMHz": 2032,
+  "SpeedLocked": true,
+  "Status": {
+    "Conditions": [],
+    "Health": "OK",
+    "HealthRollup": "OK",
+    "State": "Enabled"
+  },
+  "SystemInterface": {
+    "InterfaceType": "PCIe",
+    "PCIe": {
+      "LanesInUse": 16,
+      "MaxLanes": 16,
+      "MaxPCIeType": "Gen6",
+      "PCIeType": "Gen6"
+    }
+  },
+  "UUID": "00000000-0000-4000-8000-00000000001c",
+  "Version": "0.0.0"
+}

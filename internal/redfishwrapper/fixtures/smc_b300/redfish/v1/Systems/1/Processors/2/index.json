@@ -1,0 +1,132 @@
+{
+  "@odata.type": "#Processor.v1_20_1.Processor",
+  "@odata.id": "/redfish/v1/Systems/1/Processors/2",
+  "Id": "2",
+  "Name": "Processor",
+  "InstructionSet": "x86-64",
+  "MaxTDPWatts": 270,
+  "Location": {
+    "PartLocation": {
+      "LocationOrdinalValue": 1,
+      "LocationType": "Socket",
+      "ServiceLabel": "CPU2"
+    }
+  },
+  "Family": "Intel(R) Xeon(R) processor",
+  "Links": {
+    "Chassis": {
+      "@odata.id": "/redfish/v1/Chassis/1"
+    },
+    "Memory": [
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/1"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/2"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/3"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/4"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/5"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/6"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/7"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/8"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/9"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/10"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/11"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/12"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/13"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/14"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/15"
+      },
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Memory/16"
+      }
+    ]
+  },
+  "ProcessorMemory": [
+    {
+      "CapacityMiB": 288,
+      "MemoryType": "L3Cache"
+    },
+    {
+      "CapacityMiB": 96,
+      "MemoryType": "L2Cache"
+    },
+    {
+      "CapacityMiB": 5,
+      "MemoryType": "L1Cache"
+    }
+  ],
+  "MemorySummary": {
+    "Metrics": {
+      "@odata.id": "/redfish/v1/Systems/1/MemorySummary/MemoryMetrics"
+    },
+    "TotalCacheSizeMiB": 389,
+    "TotalMemorySizeMiB": 1048576
+  },
+  "Manufacturer": "Intel(R) Corporation",
+  "PartNumber": null,
+  "SerialNumber": null,
+  "MaxSpeedMHz": 3800,
+  "OperatingSpeedMHz": 2100,
+  "Model": "Intel(R) Xeon(R) 6740P",
+  "Version": "0.0.0",
+  "ProcessorArchitecture": "x86",
+  "ProcessorId": {
+    "EffectiveFamily": "0xB",
+    "EffectiveModel": "0xAF",
+    "IdentificationRegisters": "0xBFEBFBFF000A06D1",
+    "MicrocodeInfo": "0x1000405",
+    "Step": "0x1",
+    "VendorId": "GenuineIntel"
+  },
+  "ProcessorType": "CPU",
+  "Socket": "CPU2",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "TotalCores": 48,
+  "TotalEnabledCores": 48,
+  "TotalThreads": 96,
+  "EnvironmentMetrics": {
+    "@odata.id": "/redfish/v1/Systems/1/Processors/2/EnvironmentMetrics"
+  },
+  "Metrics": {
+    "@odata.id": "/redfish/v1/Systems/1/Processors/2/ProcessorMetrics"
+  },
+  "ProcessorIndex": 1,
+  "Oem": {
+    "Supermicro": {
+      "@odata.type": "#SmcProcessorsExtensions.v1_0_0.Processor",
+      "IntelSDSiSupported": false,
+      "IntelLicense": []
+    }
+  },
+  "@odata.etag": "\"49b4fe01398d3a11b4cb19d3b7764cef\""
+}

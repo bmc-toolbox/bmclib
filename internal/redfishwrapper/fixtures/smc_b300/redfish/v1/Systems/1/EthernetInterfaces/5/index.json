@@ -1,0 +1,34 @@
+{
+  "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
+  "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces/5",
+  "Id": "5",
+  "Name": "AOC LAN 5",
+  "Description": "( AOM-GP805-IO #5)",
+  "InterfaceEnabled": null,
+  "LinkStatus": "LinkDown",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "MACAddress": "02:00:00:00:00:05",
+  "SpeedMbps": 0,
+  "FQDN": null,
+  "HostName": null,
+  "NameServers": [],
+  "IPv4Addresses": [
+    {
+      "Address": null,
+      "SubnetMask": null,
+      "Gateway": null,
+      "AddressOrigin": null
+    }
+  ],
+  "Links": {
+    "NetworkDeviceFunctions": [
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/3/NetworkDeviceFunctions/1"
+      }
+    ]
+  },
+  "@odata.etag": "\"8c5f88db7600213ff4b482f85d6b2717\""
+}

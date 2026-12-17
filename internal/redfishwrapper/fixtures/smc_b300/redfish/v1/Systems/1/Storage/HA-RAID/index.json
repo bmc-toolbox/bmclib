@@ -1,0 +1,98 @@
+{
+  "@odata.type": "#Storage.v1_19_0.Storage",
+  "@odata.id": "/redfish/v1/Systems/1/Storage/HA-RAID",
+  "Id": "HA-RAID",
+  "Name": "HA Storage System",
+  "Controllers": {
+    "@odata.id": "/redfish/v1/Systems/1/Storage/HA-RAID/Controllers"
+  },
+  "StorageControllers": [
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Storage/HA-RAID#/StorageControllers/0",
+      "Name": "HA-RAID.0",
+      "MemberId": "0",
+      "Manufacturer": "Broadcom",
+      "Model": "SAS 3808N",
+      "SKU": null,
+      "SerialNumber": "FAKE00000089",
+      "PartNumber": null,
+      "AssetTag": null,
+      "SpeedGbps": 0,
+      "FirmwareVersion": "0.0.0",
+      "Status": {
+        "State": "Enabled",
+        "Health": "OK"
+      },
+      "Identifiers": [
+        {
+          "DurableName": null
+        }
+      ],
+      "SupportedControllerProtocols": [
+        "I2C",
+        "PCIe"
+      ],
+      "SupportedDeviceProtocols": [
+        "SATA",
+        "SAS"
+      ],
+      "Oem": {
+        "Supermicro": {
+          "@odata.type": "#SmcStorageExtensions.v1_0_0.StorageController",
+          "BIOSVersion": "0.0.0",
+          "BootBlockVersion": "0.0.0",
+          "BIOSBootMode": "PauseOnError",
+          "JBODMode": "Enable",
+          "BBU": {
+            "Status": {
+              "State": "Enabled",
+              "Health": "OK"
+            },
+            "BBUStatus": "Not Install"
+          }
+        }
+      }
+    }
+  ],
+  "Drives": [
+    {
+      "@odata.id": "/redfish/v1/Chassis/HA-RAID.0.StorageEnclosure.0/Drives/Disk.Bay.0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/HA-RAID.0.StorageEnclosure.0/Drives/Disk.Bay.1"
+    }
+  ],
+  "Volumes": {
+    "@odata.id": "/redfish/v1/Systems/1/Storage/HA-RAID/Volumes"
+  },
+  "Links": {
+    "Enclosures": [
+      {
+        "@odata.id": "/redfish/v1/Chassis/HA-RAID.0.StorageEnclosure.0"
+      }
+    ]
+  },
+  "Actions": {
+    "Oem": {
+      "#SmcHARAIDController.Save": {
+        "target": "/redfish/v1/Systems/1/Storage/HA-RAID/Actions/Oem/SmcHARAIDController.Save",
+        "@Redfish.ActionInfo": "/redfish/v1/Systems/1/Storage/HA-RAID/Oem/Supermicro/SaveActionInfo"
+      },
+      "#SmcStorage.CreateVolume": {
+        "target": "/redfish/v1/Systems/1/Storage/HA-RAID/Actions/Oem/SmcStorage.CreateVolume",
+        "@Redfish.ActionInfo": "/redfish/v1/Systems/1/Storage/HA-RAID/Oem/Supermicro/CreateVolumeActionInfo"
+      },
+      "#SmcStorage.ClearVolumes": {
+        "target": "/redfish/v1/Systems/1/Storage/HA-RAID/Actions/Oem/SmcStorage.ClearVolumes",
+        "@Redfish.ActionInfo": "/redfish/v1/Systems/1/Storage/HA-RAID/Oem/Supermicro/ClearVolumesActionInfo"
+      }
+    }
+  },
+  "Oem": {},
+  "Description": "External RAID",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "@odata.etag": "\"c5677dc46a60cb6e5baa813b290b4f2f\""
+}

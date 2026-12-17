@@ -1,0 +1,31 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Capsule_MCU",
+  "Id": "Capsule_MCU",
+  "Name": "Capsule MCU",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "Supermicro",
+  "Version": "0.0.0",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Bios"
+    }
+  ],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {
+    "Supermicro": {
+      "@odata.type": "#SmcSoftwareInventoryExtensions.v1_0_0.SoftwareInventory",
+      "SeamlessPackageVersion": "0.0.0",
+      "LayoutID": "0",
+      "Description": "MCU_BirchStream"
+    }
+  },
+  "@odata.etag": "\"93f592e1b4c358b0cae51bda79dc5ff3\""
+}
