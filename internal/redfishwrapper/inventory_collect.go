@@ -627,35 +627,71 @@ func (c *Client) collectCPUs(sys *schemas.ComputerSystem, device *common.Device,
 	}
 
 	for _, proc := range procs {
-		if proc.ProcessorType != "CPU" {
-			// TODO: handle this case
-			continue
-		}
+		switch proc.ProcessorType {
+		case "CPU":
+			// TODO: collect CPU attributes
+			device.CPUs = append(device.CPUs, &common.CPU{
+				Common: common.Common{
+					Description: proc.Description,
+					Vendor:      common.FormatVendorName(proc.Manufacturer),
+					Model:       proc.Model,
+					Serial:      "",
+					Status: &common.Status{
+						Health: string(proc.Status.Health),
+						State:  string(proc.Status.State),
+					},
+					Firmware: &common.Firmware{
+						Installed: proc.ProcessorID.MicrocodeInfo,
+					},
+				},
+				ID:           proc.ID,
+				Architecture: string(proc.ProcessorArchitecture),
+				Slot:         proc.Socket,
+				ClockSpeedHz: int64(gofish.Deref(proc.MaxSpeedMHz) * 1000 * 1000),
+				Cores:        gofish.Deref(proc.TotalCores),
+				Threads:      gofish.Deref(proc.TotalThreads),
+			})
+		case "GPU":
+			var gpuMemory []*common.Memory
 
-		device.CPUs = append(device.CPUs, &common.CPU{
-			Common: common.Common{
-				Description: proc.Description,
-				Vendor:      common.FormatVendorName(proc.Manufacturer),
-				Model:       proc.Model,
-				Serial:      "",
-				Status: &common.Status{
-					Health: string(proc.Status.Health),
-					State:  string(proc.Status.State),
+			modules, memErr := proc.Memory()
+			if memErr != nil && err == nil {
+				err = memErr
+			}
+
+			for _, module := range modules {
+				gpuMemory = append(gpuMemory, newMemory(module))
+			}
+
+			device.GPUs = append(device.GPUs, &common.GPU{
+				Common: common.Common{
+					Description: proc.Description,
+					Vendor:      common.FormatVendorName(proc.Manufacturer),
+					Model:       proc.Model,
+					Serial:      proc.SerialNumber,
+					Status: &common.Status{
+						Health: string(proc.Status.Health),
+						State:  string(proc.Status.State),
+					},
+					Firmware: &common.Firmware{
+						Installed: proc.FirmwareVersion,
+					},
 				},
-				Firmware: &common.Firmware{
-					Installed: proc.ProcessorID.MicrocodeInfo,
-				},
-			},
-			ID:           proc.ID,
-			Architecture: string(proc.ProcessorArchitecture),
-			Slot:         proc.Socket,
-			ClockSpeedHz: int64(gofish.Deref(proc.MaxSpeedMHz) * 1000 * 1000),
-			Cores:        gofish.Deref(proc.TotalCores),
-			Threads:      gofish.Deref(proc.TotalThreads),
-		})
+				ID:                proc.ID,
+				SpeedLocked:       proc.SpeedLocked,
+				SpeedLimitMHz:     proc.SpeedLimitMHz,
+				MaxSpeedMHz:       proc.MaxSpeedMHz,
+				MinSpeedMHz:       proc.MinSpeedMHz,
+				OperatingSpeedMhz: proc.OperatingSpeedMHz,
+				PartNumber:        proc.PartNumber,
+				Memory:            gpuMemory,
+			})
+		default:
+			// TODO: how do you handle this case
+		}
 	}
 
-	return nil
+	return err
 }
 
 // collectDIMMs populates the device with memory component attributes
@@ -666,39 +702,46 @@ func (c *Client) collectDIMMs(sys *schemas.ComputerSystem, device *common.Device
 	}
 
 	for _, dimm := range dimms {
-		// CapacityMiB is the overall module capacity and should be populated for
-		// ordinary (volatile-only) DIMMs. VolatileSizeMiB/NonVolatileSizeMiB only
-		// apply to memory with a volatile/non-volatile split (e.g. NVDIMM); fall
-		// back to their sum when CapacityMiB is absent, rather than using
-		// VolatileSizeMiB alone, which is 0 for plain DRAM on some platforms and
-		// silently produced a zero SizeBytes.
-		sizeMiB := gofish.Deref(dimm.CapacityMiB)
-		if sizeMiB == 0 {
-			sizeMiB = gofish.Deref(dimm.VolatileSizeMiB) + gofish.Deref(dimm.NonVolatileSizeMiB)
-		}
-
-		device.Memory = append(device.Memory, &common.Memory{
-			Common: common.Common{
-				Description: dimm.Description,
-				Vendor:      common.FormatVendorName(dimm.Manufacturer),
-				Model:       "",
-				Serial:      dimm.SerialNumber,
-				Status: &common.Status{
-					Health: string(dimm.Status.Health),
-					State:  string(dimm.Status.State),
-				},
-			},
-
-			Slot:         dimm.ID,
-			Type:         string(dimm.MemoryType),
-			SizeBytes:    int64(sizeMiB) * 1024 * 1024,
-			FormFactor:   "",
-			PartNumber:   dimm.PartNumber,
-			ClockSpeedHz: int64(gofish.Deref(dimm.OperatingSpeedMhz) * 1000 * 1000),
-		})
+		device.Memory = append(device.Memory, newMemory(dimm))
 	}
 
 	return nil
+}
+
+// newMemory maps a Redfish memory resource to a memory component. System DIMMs
+// and the memory a GPU links to are the same resource type.
+func newMemory(module *schemas.Memory) *common.Memory {
+	// CapacityMiB is the overall module capacity and should be populated for
+	// ordinary (volatile-only) DIMMs. VolatileSizeMiB/NonVolatileSizeMiB only
+	// apply to memory with a volatile/non-volatile split (e.g. NVDIMM); fall
+	// back to their sum when CapacityMiB is absent, rather than using
+	// VolatileSizeMiB alone, which is 0 for plain DRAM on some platforms and
+	// silently produced a zero SizeBytes.
+	sizeMiB := gofish.Deref(module.CapacityMiB)
+	if sizeMiB == 0 {
+		sizeMiB = gofish.Deref(module.VolatileSizeMiB) + gofish.Deref(module.NonVolatileSizeMiB)
+	}
+
+	return &common.Memory{
+		Common: common.Common{
+			Description: module.Description,
+			Vendor:      common.FormatVendorName(module.Manufacturer),
+			Model:       "",
+			Serial:      module.SerialNumber,
+			Status: &common.Status{
+				Health: string(module.Status.Health),
+				State:  string(module.Status.State),
+			},
+		},
+
+		Slot:         module.ID,
+		DeviceType:   string(module.MemoryDeviceType),
+		Type:         string(module.MemoryType),
+		SizeBytes:    int64(sizeMiB) * 1024 * 1024,
+		FormFactor:   "",
+		PartNumber:   module.PartNumber,
+		ClockSpeedHz: int64(gofish.Deref(module.OperatingSpeedMhz) * 1000 * 1000),
+	}
 }
 
 // collecCPLDs populates the device with CPLD component attributes
