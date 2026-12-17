@@ -292,6 +292,7 @@ func (c *Client) systemAttributes(device *common.Device, failOnError bool, softw
 	return nil
 }
 
+// chassisSystemAttributes adds one device to the chassis for every system the service lists
 func (c *Client) chassisSystemAttributes(chassis *common.Chassis, failOnError bool, softwareInventory []*schemas.SoftwareInventory) (err error) {
 	sys, err := c.Systems()
 	if err != nil {

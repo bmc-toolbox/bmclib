@@ -17,6 +17,8 @@ type InventoryGetter interface {
 	Inventory(ctx context.Context) (device *common.Device, err error)
 }
 
+// ChassisInventoryGetter defines methods to retrieve the hardware and firmware
+// inventory of every system in a chassis
 type ChassisInventoryGetter interface {
 	ChassisInventory(ctx context.Context) (chassis *common.Chassis, err error)
 }
@@ -60,6 +62,7 @@ func inventory(ctx context.Context, generic []inventoryGetterProvider) (device *
 	return device, metadataLocal, multierror.Append(err, errors.New("failure to get device inventory"))
 }
 
+// chassisInventory returns the hardware and firmware inventory of every system in a chassis
 func chassisInventory(ctx context.Context, generic []chassisInventoryGetterProvider) (chassis *common.Chassis, metadata Metadata, err error) {
 	var metadataLocal Metadata
 
@@ -119,6 +122,7 @@ func GetInventoryFromInterfaces(ctx context.Context, generic []interface{}) (dev
 	return inventory(ctx, implementations)
 }
 
+// GetChassisInventoryFromInterfaces identifies implementations of the ChassisInventoryGetter interface and passes the found implementations to the chassisInventory() wrapper method
 func GetChassisInventoryFromInterfaces(ctx context.Context, generic []interface{}) (chassis *common.Chassis, metadata Metadata, err error) {
 	metadata = newMetadata()
 
