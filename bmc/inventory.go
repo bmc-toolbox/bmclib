@@ -17,9 +17,18 @@ type InventoryGetter interface {
 	Inventory(ctx context.Context) (device *common.Device, err error)
 }
 
+type ChassisInventoryGetter interface {
+	ChassisInventory(ctx context.Context) (chassis *common.Chassis, err error)
+}
+
 type inventoryGetterProvider struct {
 	name string
 	InventoryGetter
+}
+
+type chassisInventoryGetterProvider struct {
+	name string
+	ChassisInventoryGetter
 }
 
 // inventory returns hardware and firmware inventory
@@ -49,6 +58,33 @@ func inventory(ctx context.Context, generic []inventoryGetterProvider) (device *
 	}
 
 	return device, metadataLocal, multierror.Append(err, errors.New("failure to get device inventory"))
+}
+
+func chassisInventory(ctx context.Context, generic []chassisInventoryGetterProvider) (chassis *common.Chassis, metadata Metadata, err error) {
+	var metadataLocal Metadata
+
+	for _, elem := range generic {
+		if elem.ChassisInventoryGetter == nil {
+			continue
+		}
+		select {
+		case <-ctx.Done():
+			err = multierror.Append(err, ctx.Err())
+
+			return chassis, metadata, err
+		default:
+			metadataLocal.ProvidersAttempted = append(metadataLocal.ProvidersAttempted, elem.name)
+			chassis, vErr := elem.ChassisInventory(ctx)
+			if vErr != nil {
+				err = multierror.Append(err, errors.WithMessagef(vErr, "provider: %v", elem.name))
+				continue
+			}
+			metadataLocal.SuccessfulProvider = elem.name
+			return chassis, metadataLocal, nil
+		}
+	}
+
+	return chassis, metadataLocal, multierror.Append(err, errors.New("failure to get chassis inventory"))
 }
 
 // GetInventoryFromInterfaces identifies implementations of the InventoryGetter interface and passes the found implementations to the inventory() wrapper method
@@ -81,4 +117,35 @@ func GetInventoryFromInterfaces(ctx context.Context, generic []interface{}) (dev
 	}
 
 	return inventory(ctx, implementations)
+}
+
+func GetChassisInventoryFromInterfaces(ctx context.Context, generic []interface{}) (chassis *common.Chassis, metadata Metadata, err error) {
+	metadata = newMetadata()
+
+	implementations := make([]chassisInventoryGetterProvider, 0)
+	for _, elem := range generic {
+		if elem == nil {
+			continue
+		}
+		temp := chassisInventoryGetterProvider{name: getProviderName(elem)}
+		switch p := elem.(type) {
+		case ChassisInventoryGetter:
+			temp.ChassisInventoryGetter = p
+			implementations = append(implementations, temp)
+		default:
+			e := fmt.Sprintf("not a ChassisInventoryGetter implementation: %T", p)
+			err = multierror.Append(err, errors.New(e))
+		}
+	}
+	if len(implementations) == 0 {
+		return chassis, metadata, multierror.Append(
+			err,
+			errors.Wrap(
+				bmclibErrs.ErrProviderImplementation,
+				("no ChassisInventoryGetter implementations found"),
+			),
+		)
+	}
+
+	return chassisInventory(ctx, implementations)
 }
