@@ -1,0 +1,20 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Motherboard_CPLD_2",
+  "Id": "Motherboard_CPLD_2",
+  "Name": "CPLD Motherboard 2",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "Supermicro",
+  "Version": "0.0.0",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"94b00f6fd5c3ba2bce5f2848317cc1df\""
+}

@@ -1,0 +1,24 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/NIC1",
+  "Id": "NIC1",
+  "Name": "NIC1 System Slot 1 MCX755106AS-HEAT",
+  "Manufacturer": "Supermicro",
+  "Version": "0.0.0",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [
+    {
+      "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/NIC1"
+    }
+  ],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"56815ae0daade1004750f2d7937b8a81\""
+}

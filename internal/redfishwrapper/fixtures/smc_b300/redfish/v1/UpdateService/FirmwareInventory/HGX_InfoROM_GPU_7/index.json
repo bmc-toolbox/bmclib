@@ -1,0 +1,21 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_InfoROM_GPU_7",
+  "Id": "HGX_InfoROM_GPU_7",
+  "Name": "HGX_InfoROM_GPU_7",
+  "Description": "Other image",
+  "Updateable": true,
+  "Manufacturer": "NVIDIA",
+  "Version": "0.0.0",
+  "Status": {
+    "Health": "OK",
+    "HealthRollup": "OK",
+    "State": "Enabled"
+  },
+  "RelatedItem": [],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"2aec01b303ad2f97e7853f267f9cbdcc\""
+}

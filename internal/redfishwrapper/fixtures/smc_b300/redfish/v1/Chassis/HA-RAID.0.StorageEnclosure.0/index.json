@@ -1,0 +1,46 @@
+{
+  "@odata.type": "#Chassis.v1_27_0.Chassis",
+  "@odata.id": "/redfish/v1/Chassis/HA-RAID.0.StorageEnclosure.0",
+  "Id": "HA-RAID.0.StorageEnclosure.0",
+  "Name": "Internal Enclosure 0",
+  "ChassisType": "StorageEnclosure",
+  "Model": "Internal Enclosure",
+  "SerialNumber": null,
+  "PartNumber": null,
+  "Manufacturer": "Supermicro",
+  "PowerState": "On",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "Drives": {
+    "@odata.id": "/redfish/v1/Chassis/HA-RAID.0.StorageEnclosure.0/Drives"
+  },
+  "Links": {
+    "ComputerSystems": [
+      {
+        "@odata.id": "/redfish/v1/Systems/1"
+      }
+    ],
+    "ManagedBy": [
+      {
+        "@odata.id": "/redfish/v1/Managers/1"
+      }
+    ],
+    "Storage": [
+      {
+        "@odata.id": "/redfish/v1/Systems/1/Storage/HA-RAID"
+      }
+    ],
+    "Drives": [
+      {
+        "@odata.id": "/redfish/v1/Chassis/HA-RAID.0.StorageEnclosure.0/Drives/Disk.Bay.0"
+      },
+      {
+        "@odata.id": "/redfish/v1/Chassis/HA-RAID.0.StorageEnclosure.0/Drives/Disk.Bay.1"
+      }
+    ]
+  },
+  "Oem": {},
+  "@odata.etag": "\"bc06ac78786615d0a8dd086820bfa7cd\""
+}

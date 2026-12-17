@@ -1,0 +1,22 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Golden_Motherboard_CPLD_1",
+  "Id": "Golden_Motherboard_CPLD_1",
+  "Name": "CPLD Motherboard Golden",
+  "Active": false,
+  "Staged": false,
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "Supermicro",
+  "Version": "0.0.0",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"2115e66f457e7f632709d110d786ff4b\""
+}

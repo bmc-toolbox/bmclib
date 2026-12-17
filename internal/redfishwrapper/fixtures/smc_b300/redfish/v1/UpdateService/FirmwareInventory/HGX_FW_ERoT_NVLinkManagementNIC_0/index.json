@@ -1,0 +1,21 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ERoT_NVLinkManagementNIC_0",
+  "Id": "HGX_FW_ERoT_NVLinkManagementNIC_0",
+  "Name": "HGX_FW_ERoT_NVLinkManagementNIC_0",
+  "Description": "Other image",
+  "Updateable": true,
+  "Manufacturer": "NVIDIA",
+  "Version": "0.0.0",
+  "Status": {
+    "Health": "OK",
+    "HealthRollup": "OK",
+    "State": "Enabled"
+  },
+  "RelatedItem": [],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"eafc05261c5616c27c82bc07bf5943b2\""
+}

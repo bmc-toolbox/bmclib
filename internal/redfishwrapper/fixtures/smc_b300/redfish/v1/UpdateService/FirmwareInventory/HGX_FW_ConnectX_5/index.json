@@ -1,0 +1,22 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ConnectX_5",
+  "Id": "HGX_FW_ConnectX_5",
+  "Name": "HGX_FW_ConnectX_5",
+  "Description": "Other image",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "NVIDIA",
+  "Version": "0.0.0",
+  "Status": {
+    "Health": "OK",
+    "HealthRollup": "OK",
+    "State": "Enabled"
+  },
+  "RelatedItem": [],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"31242414944cb1822de9834a3371c75a\""
+}

@@ -1,0 +1,109 @@
+{
+  "@odata.type": "#Chassis.v1_27_0.Chassis",
+  "@odata.id": "/redfish/v1/Chassis/1",
+  "Id": "1",
+  "Name": "Computer System Chassis",
+  "ChassisType": "RackMount",
+  "Manufacturer": "Supermicro",
+  "Model": "X14DBG-LC",
+  "NetworkAdapters": {
+    "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters"
+  },
+  "TrustedComponents": {
+    "@odata.id": "/redfish/v1/Chassis/1/TrustedComponents"
+  },
+  "UUID": "00000000-0000-4000-8000-000000000002",
+  "SerialNumber": "FAKE00000000001",
+  "PartNumber": "CSE-GP807TS-R000NP",
+  "AssetTag": null,
+  "IndicatorLED": "Off",
+  "LocationIndicatorActive": false,
+  "MaxPowerWatts": 39600,
+  "PowerState": "On",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK",
+    "HealthRollup": "OK"
+  },
+  "PhysicalSecurity": {
+    "IntrusionSensorNumber": null,
+    "IntrusionSensor": null,
+    "IntrusionSensorReArm": null
+  },
+  "Controls": {
+    "@odata.id": "/redfish/v1/Chassis/1/Controls"
+  },
+  "Sensors": {
+    "@odata.id": "/redfish/v1/Chassis/1/Sensors"
+  },
+  "PowerSubsystem": {
+    "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem"
+  },
+  "ThermalSubsystem": {
+    "@odata.id": "/redfish/v1/Chassis/1/ThermalSubsystem"
+  },
+  "EnvironmentMetrics": {
+    "@odata.id": "/redfish/v1/Chassis/1/EnvironmentMetrics"
+  },
+  "Assembly": {
+    "@odata.id": "/redfish/v1/Chassis/1/Assembly"
+  },
+  "PCIeDevices": {
+    "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices"
+  },
+  "PCIeSlots": {
+    "@odata.id": "/redfish/v1/Chassis/1/PCIeSlots"
+  },
+  "Memory": {
+    "@odata.id": "/redfish/v1/Systems/1/Memory"
+  },
+  "Links": {
+    "ComputerSystems": [
+      {
+        "@odata.id": "/redfish/v1/Systems/1"
+      }
+    ],
+    "ManagedBy": [
+      {
+        "@odata.id": "/redfish/v1/Managers/1"
+      }
+    ],
+    "ManagersInChassis": [
+      {
+        "@odata.id": "/redfish/v1/Managers/1"
+      }
+    ],
+    "PoweredBy": [
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/1"
+      },
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/2"
+      },
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/3"
+      },
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/4"
+      },
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/5"
+      },
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/6"
+      }
+    ]
+  },
+  "Drives": {
+    "@odata.id": "/redfish/v1/Chassis/1/Drives"
+  },
+  "Oem": {
+    "Supermicro": {
+      "@odata.type": "#SmcChassisExtensions.v1_0_2.Chassis",
+      "BoardSerialNumber": "FAKE00000002",
+      "GUID": "00000000-0000-4000-8000-000000000002",
+      "BoardID": "0x1e11"
+    }
+  },
+  "@odata.etag": "\"feb8f61ea9343863af6afa951987e115\""
+}

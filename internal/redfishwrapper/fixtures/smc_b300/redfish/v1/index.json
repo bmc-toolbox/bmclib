@@ -1,0 +1,90 @@
+{
+  "@odata.type": "#ServiceRoot.v1_19_0.ServiceRoot",
+  "@odata.id": "/redfish/v1",
+  "Id": "RootService",
+  "Name": "Root Service",
+  "RedfishVersion": "1.22.2",
+  "Product": null,
+  "UUID": "00000000-0000-4000-8000-000000000001",
+  "Vendor": "Supermicro",
+  "ServiceIdentification": "FAKE00000000056",
+  "ProtocolFeaturesSupported": {
+    "ExcerptQuery": true,
+    "ExpandQuery": {
+      "ExpandAll": true,
+      "Levels": true,
+      "Links": true,
+      "MaxLevels": 3,
+      "NoLinks": true
+    },
+    "FilterQuery": true,
+    "OnlyMemberQuery": true,
+    "SelectQuery": true,
+    "DeepOperations": {
+      "DeepPATCH": false,
+      "DeepPOST": false,
+      "MaxLevels": 1
+    }
+  },
+  "Systems": {
+    "@odata.id": "/redfish/v1/Systems"
+  },
+  "Chassis": {
+    "@odata.id": "/redfish/v1/Chassis"
+  },
+  "Managers": {
+    "@odata.id": "/redfish/v1/Managers"
+  },
+  "Tasks": {
+    "@odata.id": "/redfish/v1/TaskService"
+  },
+  "SessionService": {
+    "@odata.id": "/redfish/v1/SessionService"
+  },
+  "AccountService": {
+    "@odata.id": "/redfish/v1/AccountService"
+  },
+  "EventService": {
+    "@odata.id": "/redfish/v1/EventService"
+  },
+  "UpdateService": {
+    "@odata.id": "/redfish/v1/UpdateService"
+  },
+  "CertificateService": {
+    "@odata.id": "/redfish/v1/CertificateService"
+  },
+  "Registries": {
+    "@odata.id": "/redfish/v1/Registries"
+  },
+  "JsonSchemas": {
+    "@odata.id": "/redfish/v1/JsonSchemas"
+  },
+  "TelemetryService": {
+    "@odata.id": "/redfish/v1/TelemetryService"
+  },
+  "LicenseService": {
+    "@odata.id": "/redfish/v1/LicenseService"
+  },
+  "ComponentIntegrity": {
+    "@odata.id": "/redfish/v1/ComponentIntegrity"
+  },
+  "Fabrics": {
+    "@odata.id": "/redfish/v1/Fabrics"
+  },
+  "Links": {
+    "Sessions": {
+      "@odata.id": "/redfish/v1/SessionService/Sessions"
+    }
+  },
+  "Oem": {
+    "Supermicro": {
+      "DumpService": {
+        "@odata.id": "/redfish/v1/Oem/Supermicro/DumpService"
+      },
+      "CupsService": {
+        "@odata.id": "/redfish/v1/Oem/Supermicro/CupsService"
+      }
+    }
+  },
+  "@odata.etag": "\"5c2a9c5fd43513ef8d36f50b43b447d0\""
+}

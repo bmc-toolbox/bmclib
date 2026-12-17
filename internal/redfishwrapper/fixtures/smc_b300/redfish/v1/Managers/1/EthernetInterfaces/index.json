@@ -1,0 +1,16 @@
+{
+  "@odata.type": "#EthernetInterfaceCollection.EthernetInterfaceCollection",
+  "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces",
+  "Name": "Schema Repository",
+  "Description": "Collection of EthernetInterfaces for this Manager",
+  "Members@odata.count": 2,
+  "Members": [
+    {
+      "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/ToHost"
+    }
+  ],
+  "@odata.etag": "\"15e8539f18e7fd1fe652208cae3febf3\""
+}

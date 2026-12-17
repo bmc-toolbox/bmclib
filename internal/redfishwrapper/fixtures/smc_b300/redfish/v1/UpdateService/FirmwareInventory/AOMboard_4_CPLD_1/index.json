@@ -1,0 +1,20 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/AOMboard_4_CPLD_1",
+  "Id": "AOMboard_4_CPLD_1",
+  "Name": "CPLD1 AOM 1 M2 board AOM-S3808NI-4NM",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "Supermicro",
+  "Version": "0.0.0",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"8bf111731057d5c00ad1b810228302cc\""
+}

@@ -1,0 +1,63 @@
+{
+  "@odata.type": "#NetworkAdapter.v1_12_1.NetworkAdapter",
+  "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/1",
+  "Id": "1",
+  "Name": "Network Adapter 1",
+  "Description": "Network Adapter 1",
+  "Manufacturer": "Supermicro",
+  "Model": "MCX755106AS-HEAT",
+  "PartNumber": "MCX755106AS-HEAT",
+  "SerialNumber": "FAKE00000003",
+  "Ports": {
+    "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/1/Ports"
+  },
+  "NetworkDeviceFunctions": {
+    "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/1/NetworkDeviceFunctions"
+  },
+  "Controllers": [
+    {
+      "FirmwarePackageVersion": "0.0.0",
+      "PCIeInterface": {
+        "MaxPCIeType": "Gen5",
+        "PCIeType": "Gen5",
+        "LanesInUse": 16,
+        "MaxLanes": 16
+      },
+      "Location": {
+        "PartLocation": {
+          "LocationOrdinalValue": 1,
+          "LocationType": "Slot",
+          "ServiceLabel": "System Slot 1"
+        }
+      },
+      "ControllerCapabilities": {
+        "NetworkPortCount": 2,
+        "NetworkDeviceFunctionCount": 2
+      },
+      "Links": {
+        "NetworkDeviceFunctions": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/1/NetworkDeviceFunctions/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/1/NetworkDeviceFunctions/2"
+          }
+        ],
+        "Ports": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/1/Ports/1"
+          },
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/1/Ports/2"
+          }
+        ],
+        "PCIeDevices": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/1/PCIeDevices/NIC1"
+          }
+        ]
+      }
+    }
+  ],
+  "@odata.etag": "\"65b78c66ad9b2ea12378f6ae35620d66\""
+}

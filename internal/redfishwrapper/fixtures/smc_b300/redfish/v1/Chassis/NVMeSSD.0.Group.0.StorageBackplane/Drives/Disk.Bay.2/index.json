@@ -1,0 +1,82 @@
+{
+  "@odata.type": "#Drive.v1_21_0.Drive",
+  "@odata.id": "/redfish/v1/Chassis/NVMeSSD.0.Group.0.StorageBackplane/Drives/Disk.Bay.2",
+  "Id": "Disk.Bay.2",
+  "Name": "Disk.Bay.2",
+  "Manufacturer": "Samsung",
+  "SerialNumber": "FAKE0000000054",
+  "Model": "SAMSUNG MZTL63T8HFLT-00AW7",
+  "Revision": "LDDJ3U2Q",
+  "StatusIndicator": "OK",
+  "FailurePredicted": false,
+  "MediaType": null,
+  "RotationSpeedRPM": null,
+  "CapacityBytes": 3840755982336,
+  "BlockSizeBytes": null,
+  "CapableSpeedGbs": 126,
+  "NegotiatedSpeedGbs": null,
+  "ReadyToRemove": false,
+  "Protocol": "NVMe",
+  "HotspareType": null,
+  "PhysicalLocation": {
+    "PartLocation": {
+      "LocationType": "Bay",
+      "LocationOrdinalValue": 2
+    }
+  },
+  "PredictedMediaLifeLeftPercent": 100,
+  "EncryptionStatus": "Unencrypted",
+  "EncryptionAbility": "SelfEncryptingDrive",
+  "Oem": {
+    "Supermicro": {
+      "@odata.type": "#SmcDriveExtensions.v1_0_2.Drive",
+      "Temperature": 39,
+      "PercentageDriveLifeUsed": 0,
+      "DriveFunctional": true,
+      "Port0": {
+        "PCIeInterface": {
+          "MaxPCIeType": "Gen5",
+          "MaxLanes": 4
+        }
+      },
+      "Port1": {
+        "PCIeInterface": {
+          "MaxPCIeType": null,
+          "MaxLanes": null
+        }
+      }
+    }
+  },
+  "Operations": [],
+  "IndicatorLED": "Off",
+  "LocationIndicatorActive": false,
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "Links": {
+    "Volumes": []
+  },
+  "Actions": {
+    "Oem": {
+      "#OemDrive.Eject": {
+        "target": "/redfish/v1/Chassis/NVMeSSD.0.Group.0.StorageBackplane/Drives/Disk.Bay.2/Actions/Oem/OemDrive.Eject"
+      }
+    },
+    "#Drive.SecureErase": {
+      "target": "/redfish/v1/Chassis/NVMeSSD.0.Group.0.StorageBackplane/Drives/Disk.Bay.2/Actions/Drive.SecureErase"
+    }
+  },
+  "ConfigurationLock": "Disabled",
+  "NVMe": {
+    "ConfigurationLockState": {
+      "FirmwareCommit": "LockdownUnsupported",
+      "FirmwareImageDownload": "LockdownUnsupported",
+      "Lockdown": "LockdownUnsupported",
+      "SecuritySend": "LockdownUnsupported",
+      "VPDWrite": "LockdownUnsupported"
+    }
+  },
+  "TargetConfigurationLockLevel": "Baseline",
+  "@odata.etag": "\"5a9e8361e4f2ee1c568840fc85d064d1\""
+}

@@ -1,0 +1,118 @@
+{
+  "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
+  "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/1",
+  "Id": "1",
+  "Name": "Manager Ethernet Interface",
+  "Description": "Management Network Interface",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "InterfaceEnabled": true,
+  "LinkStatus": "LinkUp",
+  "MACAddress": "02:00:00:00:00:07",
+  "SpeedMbps": 1000,
+  "AutoNeg": true,
+  "FullDuplex": true,
+  "MTUSize": 1500,
+  "HostName": null,
+  "Oem": {
+    "Supermicro": {
+      "@odata.type": "#SmcEthernetInterfaceExtensions.v1_0_1.EthernetInterface",
+      "IPProtocolStatus": "Dual",
+      "DUID": null,
+      "LANInterface": "Failover",
+      "LANInterface@Redfish.AllowableValues": [
+        "Dedicated",
+        "Shared",
+        "Failover",
+        "Shared-Onboard",
+        "Failover-Onboard"
+      ],
+      "ActiveInterface": "Dedicated"
+    }
+  },
+  "FQDN": null,
+  "MaxIPv6StaticAddresses": 5,
+  "VLAN": {
+    "VLANEnable": false,
+    "VLANId": 1
+  },
+  "DHCPv4": {
+    "DHCPEnabled": true,
+    "UseDNSServers": true,
+    "UseGateway": false,
+    "UseNTPServers": false,
+    "UseStaticRoutes": false,
+    "UseDomainName": false,
+    "FallbackAddress": "None"
+  },
+  "IPv4Addresses": [
+    {
+      "Address": "192.0.2.1",
+      "SubnetMask": "255.255.252.0",
+      "AddressOrigin": "DHCP",
+      "Gateway": "192.0.2.2"
+    }
+  ],
+  "IPv4StaticAddresses": [
+    {
+      "Address": null,
+      "Gateway": null,
+      "SubnetMask": null
+    }
+  ],
+  "StatelessAddressAutoConfig": {
+    "IPv4AutoConfigEnabled": false,
+    "IPv6AutoConfigEnabled": true
+  },
+  "DHCPv6": {
+    "OperatingMode@Redfish.AllowableValues": [
+      "Enabled",
+      "Disabled"
+    ],
+    "OperatingMode": "Disabled",
+    "UseDNSServers": false,
+    "UseDomainName": false,
+    "UseNTPServers": false,
+    "UseRapidCommit": false
+  },
+  "IPv6Addresses": [
+    {
+      "Address": "fe80::3",
+      "PrefixLength": 64,
+      "AddressOrigin": "LinkLocal",
+      "AddressState": "Preferred"
+    }
+  ],
+  "IPv6StaticAddresses": [
+    {
+      "Address": "::",
+      "PrefixLength": 64
+    },
+    {
+      "Address": "::",
+      "PrefixLength": 64
+    },
+    {
+      "Address": "::",
+      "PrefixLength": 64
+    },
+    {
+      "Address": "::",
+      "PrefixLength": 64
+    },
+    {
+      "Address": "::",
+      "PrefixLength": 64
+    }
+  ],
+  "IPv6StaticDefaultGateways": [],
+  "IPv6DefaultGateway": null,
+  "NameServers": [
+    "192.0.2.2",
+    "192.0.2.4"
+  ],
+  "StaticNameServers": [],
+  "@odata.etag": "\"a4e77c68fe35e0620d0b7592853b5ef3\""
+}

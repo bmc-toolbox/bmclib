@@ -1,0 +1,34 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Staging_Capsule_BIOS",
+  "Id": "Staging_Capsule_BIOS",
+  "Name": "Capsule BIOS Staging",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "Supermicro",
+  "Active": false,
+  "Staged": false,
+  "Version": "Not Present",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Bios"
+    }
+  ],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {
+    "Supermicro": {
+      "@odata.type": "#SmcSoftwareInventoryExtensions.v1_0_0.SoftwareInventory",
+      "SeamlessPackageVersion": "Not Present",
+      "LayoutID": "0",
+      "Description": "BIOS_BirchStream",
+      "SystemRebootRequired": false
+    }
+  },
+  "@odata.etag": "\"ba5cc2f020b5ce801ba682ce67ce63e2\""
+}

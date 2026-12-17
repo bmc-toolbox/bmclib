@@ -1,0 +1,16 @@
+{
+  "@odata.type": "#NetworkDeviceFunctionCollection.NetworkDeviceFunctionCollection",
+  "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/2/NetworkDeviceFunctions",
+  "Name": "NetworkDeviceFunction Collection",
+  "Description": "Collection of Network Device Function",
+  "Members@odata.count": 2,
+  "Members": [
+    {
+      "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/2/NetworkDeviceFunctions/1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/2/NetworkDeviceFunctions/2"
+    }
+  ],
+  "@odata.etag": "\"f4008e4b5766bdaf78c8782db6daeada\""
+}

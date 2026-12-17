@@ -1,0 +1,53 @@
+{
+  "@odata.type": "#UpdateService.v1_16_0.UpdateService",
+  "@odata.id": "/redfish/v1/UpdateService",
+  "Id": "UpdateService",
+  "Name": "Update Service",
+  "Description": "Service for updating firmware and includes inventory of firmware",
+  "FirmwareInventory": {
+    "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory"
+  },
+  "SoftwareInventory": {
+    "@odata.id": "/redfish/v1/UpdateService/SoftwareInventory"
+  },
+  "MultipartHttpPushUri": "/redfish/v1/UpdateService/upload",
+  "UpdateServiceCapabilities": {
+    "@odata.id": "/redfish/v1/UpdateService/UpdateServiceCapabilities"
+  },
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK",
+    "HealthRollup": "OK"
+  },
+  "ServiceEnabled": true,
+  "Actions": {
+    "Oem": {
+      "#SmcUpdateService.Install": {
+        "target": "/redfish/v1/UpdateService/Actions/Oem/SmcUpdateService.Install",
+        "@Redfish.ActionInfo": "/redfish/v1/UpdateService/Oem/Supermicro/InstallActionInfo"
+      }
+    },
+    "#UpdateService.SimpleUpdate": {
+      "target": "/redfish/v1/UpdateService/Actions/UpdateService.SimpleUpdate",
+      "@Redfish.ActionInfo": "/redfish/v1/UpdateService/SimpleUpdateActionInfo"
+    },
+    "#UpdateService.StartUpdate": {
+      "target": "/redfish/v1/UpdateService/Actions/UpdateService.StartUpdate"
+    },
+    "#UpdateService.Activate": {
+      "target": "/redfish/v1/UpdateService/Actions/UpdateService.Activate"
+    }
+  },
+  "Oem": {
+    "Supermicro": {
+      "@odata.type": "#SmcUpdateServiceExtensions.v1_0_1.UpdateService",
+      "SSLCert": {
+        "@odata.id": "/redfish/v1/UpdateService/Oem/Supermicro/SSLCert"
+      },
+      "BMCConfig": {
+        "@odata.id": "/redfish/v1/UpdateService/Oem/Supermicro/BMCConfig"
+      }
+    }
+  },
+  "@odata.etag": "\"4f12c8b1d6abecf9421febb18c3ef142\""
+}
