@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net"
+	"net/netip"
 
 	"github.com/stmcginnis/gofish/schemas"
 
@@ -162,7 +164,91 @@ func (c *Client) UpdateManagerEthernetInterface(ctx context.Context, id string, 
 		}
 	}
 
+	if update.IPv4StaticAddresses != nil {
+		addresses := toIPv4StaticAddresses(*update.IPv4StaticAddresses)
+
+		// A BMC without the property takes static addresses some other way; clearing what it does
+		// not report is nothing to do.
+		if len(addresses) > 0 {
+			if err := requireEthernetInterfaceProperty(eth, "IPv4StaticAddresses"); err != nil {
+				return err
+			}
+		}
+
+		// gofish compares the property with reflect.DeepEqual. The entries a BMC reports may carry
+		// AddressOrigin or Oem and spell "no gateway" as 0.0.0.0, so the same addresses would
+		// differ and be written again; they are compared by value here.
+		if !sameIPv4StaticAddresses(eth.IPv4StaticAddresses, addresses) {
+			eth.IPv4StaticAddresses = addresses
+		}
+	}
+
 	return c.updateManagerEthernetInterface(eth)
+}
+
+// toIPv4StaticAddresses renders the static addresses as Redfish entries with Address, SubnetMask
+// and, when one is given, Gateway. The result is never nil: a nil slice would be sent as null.
+func toIPv4StaticAddresses(addresses []bmc.ManagerIPv4StaticAddress) []schemas.IPv4Address {
+	out := make([]schemas.IPv4Address, 0, len(addresses))
+	for _, a := range addresses {
+		// Validate has checked that the address is IPv4.
+		entry := schemas.IPv4Address{
+			Address:    a.Address.Addr().String(),
+			SubnetMask: net.IP(net.CIDRMask(a.Address.Bits(), 32)).String(),
+		}
+		if a.Gateway.IsValid() {
+			entry.Gateway = a.Gateway.Unmap().String()
+		}
+		out = append(out, entry)
+	}
+
+	return out
+}
+
+// sameIPv4StaticAddresses reports whether the entries the BMC reports configure the same
+// addresses, subnet masks and gateways, in the same order, as the wanted ones. An entry the BMC
+// reports with a value that is not an address never matches.
+func sameIPv4StaticAddresses(reported, wanted []schemas.IPv4Address) bool {
+	if len(reported) != len(wanted) {
+		return false
+	}
+
+	for i := range reported {
+		if !sameIPv4Value(reported[i].Address, wanted[i].Address, false) ||
+			!sameIPv4Value(reported[i].SubnetMask, wanted[i].SubnetMask, false) ||
+			!sameIPv4Value(reported[i].Gateway, wanted[i].Gateway, true) {
+			return false
+		}
+	}
+
+	return true
+}
+
+// sameIPv4Value compares two IPv4 addresses in text form by value. With optional set, an empty or
+// unspecified (0.0.0.0) value stands for "none" on either side.
+func sameIPv4Value(reported, wanted string, optional bool) bool {
+	parse := func(s string) (netip.Addr, bool) {
+		if optional && s == "" {
+			return netip.Addr{}, true
+		}
+		addr, err := netip.ParseAddr(s)
+		if err != nil {
+			return netip.Addr{}, false
+		}
+		if optional && addr.IsUnspecified() {
+			return netip.Addr{}, true
+		}
+
+		return addr.Unmap(), true
+	}
+
+	a, ok := parse(reported)
+	if !ok {
+		return false
+	}
+	b, ok := parse(wanted)
+
+	return ok && a == b
 }
 
 // managerEthernetInterfaces returns the EthernetInterface resources of the first manager whose
@@ -346,19 +432,32 @@ func toManagerEthernetInterface(eth *schemas.EthernetInterface) bmc.ManagerEther
 	if len(eth.StaticNameServers) > 0 {
 		out.StaticNameServers = append([]string(nil), eth.StaticNameServers...)
 	}
-	for _, a := range eth.IPv4Addresses {
-		out.IPv4Addresses = append(out.IPv4Addresses, bmc.ManagerIPv4Address{
-			Address:    a.Address,
-			SubnetMask: a.SubnetMask,
-			Gateway:    a.Gateway,
-			Origin:     string(a.AddressOrigin),
-		})
-	}
+	out.IPv4Addresses = toManagerIPv4Addresses(eth.IPv4Addresses)
+	out.IPv4StaticAddresses = toManagerIPv4Addresses(eth.IPv4StaticAddresses)
 	for _, a := range eth.IPv6Addresses {
 		out.IPv6Addresses = append(out.IPv6Addresses, bmc.ManagerIPv6Address{
 			Address:      a.Address,
 			PrefixLength: int(a.PrefixLength),
 			Origin:       string(a.AddressOrigin),
+		})
+	}
+
+	return out
+}
+
+// toManagerIPv4Addresses maps Redfish IPv4 addresses to the bmclib representation, nil for none.
+func toManagerIPv4Addresses(addresses []schemas.IPv4Address) []bmc.ManagerIPv4Address {
+	if len(addresses) == 0 {
+		return nil
+	}
+
+	out := make([]bmc.ManagerIPv4Address, 0, len(addresses))
+	for _, a := range addresses {
+		out = append(out, bmc.ManagerIPv4Address{
+			Address:    a.Address,
+			SubnetMask: a.SubnetMask,
+			Gateway:    a.Gateway,
+			Origin:     string(a.AddressOrigin),
 		})
 	}
 

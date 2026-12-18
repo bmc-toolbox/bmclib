@@ -7,8 +7,9 @@
 //	manager-network -host ... -set-service SSH -enabled=true -port 2222
 //	manager-network -host ... -ntp-servers 10.0.0.1,10.0.0.2
 //
-// With -interface and -set-hostname, -set-name-servers, -set-dhcpv4, -set-vlan or -vlan-id it
-// changes that manager ethernet interface; given together, the properties are sent in one update:
+// With -interface and -set-hostname, -set-name-servers, -set-dhcpv4, -set-vlan, -vlan-id or
+// -set-ipv4 it changes that manager ethernet interface; given together, the properties are sent
+// in one update:
 //
 //	manager-network -host ... -interface NIC.1 -set-hostname bmc-r12-u07
 //	manager-network -host ... -interface NIC.1 -set-name-servers 10.0.0.2,2001:db8::53
@@ -16,9 +17,10 @@
 //	manager-network -host ... -interface NIC.1 -set-dhcpv4=true
 //	manager-network -host ... -interface NIC.1 -set-vlan=true -vlan-id 285
 //	manager-network -host ... -interface NIC.1 -set-vlan=false
+//	manager-network -host ... -interface NIC.1 -set-dhcpv4=false -set-ipv4 10.0.0.5/24 -ipv4-gateway 10.0.0.1
 //
 // Disabling the service this example connects through (HTTPS) cuts it off from the BMC, and so
-// can a DHCPv4 or VLAN change on the interface it connects to.
+// can a DHCPv4, VLAN or static address change on the interface it connects to.
 package main
 
 import (
@@ -56,6 +58,8 @@ func main() {
 	dhcpv4Enabled := flag.Bool("set-dhcpv4", false, "Enable (-set-dhcpv4=true) or disable (-set-dhcpv4=false) DHCPv4 on the interface given with -interface")
 	vlanEnabled := flag.Bool("set-vlan", false, "Enable (-set-vlan=true) or disable (-set-vlan=false) the VLAN of the interface given with -interface")
 	vlanID := flag.Int("vlan-id", 0, "VLAN ID, 1 to 4094, to set on the interface given with -interface")
+	staticIPv4 := flag.String("set-ipv4", "", "Static IPv4 address with its prefix length, e.g. 10.0.0.5/24, to set on the interface given with -interface; an empty value clears the static addresses")
+	ipv4Gateway := flag.String("ipv4-gateway", "", "With -set-ipv4: the IPv4 default gateway; empty sets no gateway")
 
 	flag.Parse()
 
@@ -73,9 +77,9 @@ func main() {
 	clientOpts := []bmclib.Option{bmclib.WithLogger(logger)}
 	client := bmclib.NewClient(*host, *user, *pass, clientOpts...)
 
-	// -ntp-servers "" and -set-name-servers "" clear the list, and -set-dhcpv4=false and
-	// -set-vlan=false are requests too, so the flag being given matters, not its value
-	setNTPServers, setNameServers, setDHCPv4, setVLAN, setVLANID := false, false, false, false, false
+	// -ntp-servers "", -set-name-servers "" and -set-ipv4 "" clear the list, and -set-dhcpv4=false
+	// and -set-vlan=false are requests too, so the flag being given matters, not its value
+	setNTPServers, setNameServers, setDHCPv4, setVLAN, setVLANID, setStaticIPv4 := false, false, false, false, false, false
 	flag.Visit(func(f *flag.Flag) {
 		switch f.Name {
 		case "ntp-servers":
@@ -88,11 +92,16 @@ func main() {
 			setVLAN = true
 		case "vlan-id":
 			setVLANID = true
+		case "set-ipv4":
+			setStaticIPv4 = true
 		}
 	})
 
-	if (*setHostName != "" || setNameServers || setDHCPv4 || setVLAN || setVLANID) && *iface == "" {
-		l.Fatal("-set-hostname, -set-name-servers, -set-dhcpv4, -set-vlan and -vlan-id require -interface")
+	if (*setHostName != "" || setNameServers || setDHCPv4 || setVLAN || setVLANID || setStaticIPv4) && *iface == "" {
+		l.Fatal("-set-hostname, -set-name-servers, -set-dhcpv4, -set-vlan, -vlan-id and -set-ipv4 require -interface")
+	}
+	if *ipv4Gateway != "" && *staticIPv4 == "" {
+		l.Fatal("-ipv4-gateway requires -set-ipv4 with an address")
 	}
 
 	// The update carries only what was asked for: a nil field is left as it is on the BMC
@@ -123,6 +132,25 @@ func main() {
 	}
 	if setVLANID {
 		update.VLANID = vlanID
+	}
+	if setStaticIPv4 {
+		// The list replaces the static addresses of the interface; a pointer to an empty list
+		// clears them. The prefix carries the host address and the length of its subnet mask.
+		staticAddresses := []bmc.ManagerIPv4StaticAddress{}
+		if *staticIPv4 != "" {
+			address, err := netip.ParsePrefix(*staticIPv4)
+			if err != nil {
+				l.Fatal(err)
+			}
+			static := bmc.ManagerIPv4StaticAddress{Address: address}
+			if *ipv4Gateway != "" {
+				if static.Gateway, err = netip.ParseAddr(*ipv4Gateway); err != nil {
+					l.Fatal(err)
+				}
+			}
+			staticAddresses = append(staticAddresses, static)
+		}
+		update.IPv4StaticAddresses = &staticAddresses
 	}
 	updateInterface := *iface != "" && update != (bmc.ManagerEthernetInterfaceUpdate{})
 
@@ -207,6 +235,9 @@ func main() {
 			eth.ID, eth.HostName, eth.MACAddress, eth.Enabled, eth.LinkStatus, intOrDash(eth.SpeedMbps), intOrDash(eth.MTUSize), eth.DHCPv4Enabled, vlan(eth))
 		for _, a := range eth.IPv4Addresses {
 			fmt.Printf("           ipv4 %s/%s gw=%s (%s)\n", a.Address, a.SubnetMask, a.Gateway, a.Origin)
+		}
+		for _, a := range eth.IPv4StaticAddresses {
+			fmt.Printf("           ipv4 %s/%s gw=%s (static configuration)\n", a.Address, a.SubnetMask, a.Gateway)
 		}
 		for _, a := range eth.IPv6Addresses {
 			fmt.Printf("           ipv6 %s/%d (%s)\n", a.Address, a.PrefixLength, a.Origin)

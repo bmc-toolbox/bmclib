@@ -75,6 +75,9 @@ func TestGetManagerEthernetInterfaces(t *testing.T) {
 		IPv6Addresses: []bmc.ManagerIPv6Address{
 			{Address: "fe80::d28e:79ff:feb3:701a", PrefixLength: 64, Origin: "LinkLocal"},
 		},
+		IPv4StaticAddresses: []bmc.ManagerIPv4Address{
+			{Address: "10.0.0.5", SubnetMask: "255.255.255.0", Gateway: "10.0.0.1"},
+		},
 		DHCPv4Enabled:     false,
 		VLANEnabled:       false,
 		VLANID:            1,
@@ -540,9 +543,25 @@ func nameServers(servers ...string) *[]netip.Addr {
 	return &out
 }
 
+// staticIPv4 builds a static address list from address/prefix and gateway pairs; an empty gateway
+// leaves the entry without one.
+func staticIPv4(pairs ...string) *[]bmc.ManagerIPv4StaticAddress {
+	out := make([]bmc.ManagerIPv4StaticAddress, 0, len(pairs)/2)
+	for i := 0; i < len(pairs); i += 2 {
+		entry := bmc.ManagerIPv4StaticAddress{Address: netip.MustParsePrefix(pairs[i])}
+		if pairs[i+1] != "" {
+			entry.Gateway = netip.MustParseAddr(pairs[i+1])
+		}
+		out = append(out, entry)
+	}
+
+	return &out
+}
+
 func TestUpdateManagerEthernetInterface(t *testing.T) {
-	// The fixture reports HostName "idrac-7XK9Q33", StaticNameServers 10.0.0.2, 10.0.0.3 and
-	// DHCPv4 disabled, and the VLAN disabled with ID 1.
+	// The fixture reports HostName "idrac-7XK9Q33", StaticNameServers 10.0.0.2, 10.0.0.3,
+	// DHCPv4 disabled, the VLAN disabled with ID 1 and the static IPv4 address 10.0.0.5/24 with
+	// gateway 10.0.0.1.
 	testCases := []struct {
 		name   string
 		update bmc.ManagerEthernetInterfaceUpdate
@@ -639,6 +658,50 @@ func TestUpdateManagerEthernetInterface(t *testing.T) {
 			update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true), VLANEnabled: ptr(true), VLANID: ptr(285)},
 			want:   `{"DHCPv4":{"DHCPEnabled":true},"VLAN":{"VLANEnable":true,"VLANId":285}}`,
 		},
+		{
+			name:   "static address with a gateway",
+			update: bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: staticIPv4("10.0.0.6/24", "10.0.0.1")},
+			want:   `{"IPv4StaticAddresses":[{"Address":"10.0.0.6","SubnetMask":"255.255.255.0","Gateway":"10.0.0.1"}]}`,
+		},
+		{
+			name:   "static address without a gateway carries no Gateway member",
+			update: bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: staticIPv4("10.0.0.5/24", "")},
+			want:   `{"IPv4StaticAddresses":[{"Address":"10.0.0.5","SubnetMask":"255.255.255.0"}]}`,
+		},
+		{
+			name:   "host bits are kept, the mask comes from the prefix length",
+			update: bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: staticIPv4("172.16.5.130/23", "172.16.4.1")},
+			want:   `{"IPv4StaticAddresses":[{"Address":"172.16.5.130","SubnetMask":"255.255.254.0","Gateway":"172.16.4.1"}]}`,
+		},
+		{
+			name:   "IPv4-mapped gateway is sent as IPv4",
+			update: bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: staticIPv4("10.0.0.6/24", "::ffff:10.0.0.1")},
+			want:   `{"IPv4StaticAddresses":[{"Address":"10.0.0.6","SubnetMask":"255.255.255.0","Gateway":"10.0.0.1"}]}`,
+		},
+		{
+			name:   "static addresses, order is kept",
+			update: bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: staticIPv4("10.0.1.5/24", "", "10.0.0.5/24", "10.0.0.1")},
+			want:   `{"IPv4StaticAddresses":[{"Address":"10.0.1.5","SubnetMask":"255.255.255.0"},{"Address":"10.0.0.5","SubnetMask":"255.255.255.0","Gateway":"10.0.0.1"}]}`,
+		},
+		{
+			name:   "empty static address list clears",
+			update: bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: &[]bmc.ManagerIPv4StaticAddress{}},
+			want:   `{"IPv4StaticAddresses":[]}`,
+		},
+		{
+			name:   "static address the interface already has",
+			update: bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: staticIPv4("10.0.0.5/24", "10.0.0.1")},
+		},
+		{
+			name:   "DHCPv4 and the static address travel in one request",
+			update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true), IPv4StaticAddresses: staticIPv4("10.0.0.6/24", "10.0.0.1")},
+			want:   `{"DHCPv4":{"DHCPEnabled":true},"IPv4StaticAddresses":[{"Address":"10.0.0.6","SubnetMask":"255.255.255.0","Gateway":"10.0.0.1"}]}`,
+		},
+		{
+			name:   "host name with the static address the interface already has",
+			update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), IPv4StaticAddresses: staticIPv4("10.0.0.5/24", "10.0.0.1")},
+			want:   `{"HostName":"bmc-r12-u07"}`,
+		},
 	}
 
 	for _, tt := range testCases {
@@ -704,6 +767,122 @@ func TestUpdateManagerEthernetInterfaceClearEmptyNameServers(t *testing.T) {
 	}
 }
 
+// Static IPv4 addresses are compared by value: what a BMC adds to the entries it reports, or how it
+// spells a missing gateway, does not make an unchanged list look changed.
+func TestUpdateManagerEthernetInterfaceStaticIPv4AsReported(t *testing.T) {
+	testCases := []struct {
+		name     string
+		reported string
+		update   *[]bmc.ManagerIPv4StaticAddress
+		// want is the PATCH body; empty when no request must be sent.
+		want string
+	}{
+		{
+			name:     "entry with AddressOrigin and Oem",
+			reported: `[{"Address": "10.0.0.5", "SubnetMask": "255.255.255.0", "Gateway": "10.0.0.1", "AddressOrigin": "Static", "Oem": {"Vendor": {"Index": 1}}}]`,
+			update:   staticIPv4("10.0.0.5/24", "10.0.0.1"),
+		},
+		{
+			name:     "no gateway reported as 0.0.0.0",
+			reported: `[{"Address": "10.0.0.5", "SubnetMask": "255.255.255.0", "Gateway": "0.0.0.0"}]`,
+			update:   staticIPv4("10.0.0.5/24", ""),
+		},
+		{
+			name:     "no gateway reported as null",
+			reported: `[{"Address": "10.0.0.5", "SubnetMask": "255.255.255.0", "Gateway": null}]`,
+			update:   staticIPv4("10.0.0.5/24", ""),
+		},
+		{
+			name:     "another subnet mask",
+			reported: `[{"Address": "10.0.0.5", "SubnetMask": "255.255.0.0", "Gateway": "10.0.0.1"}]`,
+			update:   staticIPv4("10.0.0.5/24", "10.0.0.1"),
+			want:     `{"IPv4StaticAddresses":[{"Address":"10.0.0.5","SubnetMask":"255.255.255.0","Gateway":"10.0.0.1"}]}`,
+		},
+		{
+			name:     "gateway added",
+			reported: `[{"Address": "10.0.0.5", "SubnetMask": "255.255.255.0", "Gateway": "0.0.0.0"}]`,
+			update:   staticIPv4("10.0.0.5/24", "10.0.0.1"),
+			want:     `{"IPv4StaticAddresses":[{"Address":"10.0.0.5","SubnetMask":"255.255.255.0","Gateway":"10.0.0.1"}]}`,
+		},
+		{
+			name:     "another order",
+			reported: `[{"Address": "10.0.0.5", "SubnetMask": "255.255.255.0"}, {"Address": "10.0.1.5", "SubnetMask": "255.255.255.0"}]`,
+			update:   staticIPv4("10.0.1.5/24", "", "10.0.0.5/24", ""),
+			want:     `{"IPv4StaticAddresses":[{"Address":"10.0.1.5","SubnetMask":"255.255.255.0"},{"Address":"10.0.0.5","SubnetMask":"255.255.255.0"}]}`,
+		},
+		{
+			name:     "entry that is not an address is replaced",
+			reported: `[{"Address": "", "SubnetMask": ""}]`,
+			update:   staticIPv4("10.0.0.5/24", ""),
+			want:     `{"IPv4StaticAddresses":[{"Address":"10.0.0.5","SubnetMask":"255.255.255.0"}]}`,
+		},
+		{
+			name:     "first address on an empty list",
+			reported: `[]`,
+			update:   staticIPv4("10.0.0.5/24", "10.0.0.1"),
+			want:     `{"IPv4StaticAddresses":[{"Address":"10.0.0.5","SubnetMask":"255.255.255.0","Gateway":"10.0.0.1"}]}`,
+		},
+		{
+			name:     "clearing an empty list",
+			reported: `[]`,
+			update:   &[]bmc.ManagerIPv4StaticAddress{},
+		},
+	}
+
+	for _, tt := range testCases {
+		t.Run(tt.name, func(t *testing.T) {
+			var patches []ethernetInterfacePatch
+			mux := http.NewServeMux()
+			mux.HandleFunc(dellEthernetInterfacesPath, endpointFunc(t, "dell/ethernetinterfaces.json"))
+			mux.HandleFunc(dellEthernetInterfacePath, func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodPatch {
+					body, err := io.ReadAll(r.Body)
+					require.NoError(t, err)
+					patches = append(patches, ethernetInterfacePatch{body: string(body)})
+					return
+				}
+				_, _ = w.Write([]byte(`{"@odata.id": "` + dellEthernetInterfacePath + `", "Id": "NIC.1", "IPv4StaticAddresses": ` + tt.reported + `}`))
+			})
+			client := newDellManagerNetworkClient(t, mux, endpointFunc(t, "dell/manager.idrac.embedded.1.json"))
+
+			update := bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: tt.update}
+			require.NoError(t, client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", update))
+
+			if tt.want == "" {
+				assert.Empty(t, patches, "an unchanged list must not be written")
+				return
+			}
+
+			require.Len(t, patches, 1)
+			assert.JSONEq(t, tt.want, patches[0].body)
+		})
+	}
+}
+
+// Clearing the static IPv4 addresses of an interface that does not report the property is nothing
+// to do; setting them there is refused (TestUpdateManagerEthernetInterfacePropertyNotReported).
+func TestUpdateManagerEthernetInterfaceClearUnreportedStaticIPv4(t *testing.T) {
+	for name, property := range map[string]string{"property omitted": "", "property is null": `, "IPv4StaticAddresses": null`} {
+		t.Run(name, func(t *testing.T) {
+			var patches []ethernetInterfacePatch
+			mux := http.NewServeMux()
+			mux.HandleFunc(dellEthernetInterfacesPath, endpointFunc(t, "dell/ethernetinterfaces.json"))
+			mux.HandleFunc(dellEthernetInterfacePath, func(w http.ResponseWriter, r *http.Request) {
+				if r.Method == http.MethodPatch {
+					patches = append(patches, ethernetInterfacePatch{})
+					return
+				}
+				_, _ = w.Write([]byte(`{"@odata.id": "` + dellEthernetInterfacePath + `", "Id": "NIC.1"` + property + `}`))
+			})
+			client := newDellManagerNetworkClient(t, mux, endpointFunc(t, "dell/manager.idrac.embedded.1.json"))
+
+			update := bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: &[]bmc.ManagerIPv4StaticAddress{}}
+			require.NoError(t, client.UpdateManagerEthernetInterface(context.Background(), "NIC.1", update))
+			assert.Empty(t, patches, "clearing a list the BMC does not report must not be written")
+		})
+	}
+}
+
 // A property the interface does not report is not written, and neither is anything else the
 // update carries: gofish reads the absent property as its zero value, so "off" would otherwise
 // send nothing and report success.
@@ -722,6 +901,9 @@ func TestUpdateManagerEthernetInterfacePropertyNotReported(t *testing.T) {
 		{name: "VLAN off, property omitted", update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(false)}, property: "VLAN"},
 		{name: "VLAN ID, property omitted", update: bmc.ManagerEthernetInterfaceUpdate{VLANID: ptr(285)}, property: "VLAN"},
 		{name: "VLAN, property is null", resource: `, "VLAN": null`, update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(true), VLANID: ptr(285)}, property: "VLAN"},
+		{name: "static address, property omitted", update: bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: staticIPv4("10.0.0.5/24", "10.0.0.1")}, property: "IPv4StaticAddresses"},
+		{name: "static address, property is null", resource: `, "IPv4StaticAddresses": null`, update: bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: staticIPv4("10.0.0.5/24", "")}, property: "IPv4StaticAddresses"},
+		{name: "host name is not written without the static address", update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), IPv4StaticAddresses: staticIPv4("10.0.0.5/24", "")}, property: "IPv4StaticAddresses"},
 		{name: "DHCPv4 is not written without VLAN", resource: `, "DHCPv4": {"DHCPEnabled": false}`, update: bmc.ManagerEthernetInterfaceUpdate{DHCPv4Enabled: ptr(true), VLANID: ptr(285)}, property: "VLAN"},
 	}
 
@@ -773,6 +955,8 @@ func TestUpdateManagerEthernetInterfaceRefused(t *testing.T) {
 		{name: "unspecified IPv4 address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("0.0.0.0")}, errMsg: "name server 0 is not a valid address"},
 		{name: "unspecified IPv6 address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{StaticNameServers: nameServers("::")}, errMsg: "name server 0 is not a valid address"},
 		{name: "VLAN ID out of range", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{VLANEnabled: ptr(true), VLANID: ptr(4095)}, errMsg: "interface NIC.1: VLAN ID 4095 is out of range"},
+		{name: "static address without a prefix length", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: &[]bmc.ManagerIPv4StaticAddress{{}}}, errMsg: "interface NIC.1: IPv4 static address 0 is not a valid IPv4 address with a prefix length"},
+		{name: "IPv6 gateway", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{IPv4StaticAddresses: staticIPv4("10.0.0.5/24", "2001:db8::1")}, errMsg: "gateway of IPv4 static address 0 is not a valid IPv4 address"},
 		{name: "a valid host name does not carry a bad address", id: "NIC.1", update: bmc.ManagerEthernetInterfaceUpdate{HostName: ptr("bmc-r12-u07"), StaticNameServers: nameServers("::")}, errMsg: "name server 0 is not a valid address"},
 	}
 
