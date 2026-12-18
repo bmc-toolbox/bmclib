@@ -13,6 +13,11 @@ type VirtualMediaSetter interface {
 	SetVirtualMedia(ctx context.Context, kind, mediaURL string) (ok bool, err error)
 }
 
+// VirtualMediaSlotSetter sets the virtual media of one named slot, and leaves the others as they are
+type VirtualMediaSlotSetter interface {
+	SetVirtualMediaSlot(ctx context.Context, slot, kind, mediaURL string) (ok bool, err error)
+}
+
 // VirtualMediaEjecter ejects the virtual media attached to a machine
 type VirtualMediaEjecter interface {
 	EjectVirtualMedia(ctx context.Context, kind string) (ok bool, err error)
@@ -136,4 +141,64 @@ func EjectVirtualMediaFromInterfaces(ctx context.Context, kind string, generic [
 		return ok, metadata, multierror.Append(err, errors.New("no VirtualMediaEjecter implementations found"))
 	}
 	return ejectVirtualMedia(ctx, kind, ejecters)
+}
+
+// virtualMediaSlotSetterProvider is an internal struct to correlate an implementation/provider and its name
+type virtualMediaSlotSetterProvider struct {
+	name                   string
+	virtualMediaSlotSetter VirtualMediaSlotSetter
+}
+
+// setVirtualMediaSlot sets the virtual media of one slot.
+func setVirtualMediaSlot(ctx context.Context, slot, kind, mediaURL string, b []virtualMediaSlotSetterProvider) (ok bool, metadata Metadata, err error) {
+	var metadataLocal Metadata
+
+	for _, elem := range b {
+		if elem.virtualMediaSlotSetter == nil {
+			continue
+		}
+		select {
+		case <-ctx.Done():
+			err = multierror.Append(err, ctx.Err())
+
+			return false, metadata, err
+		default:
+			metadataLocal.ProvidersAttempted = append(metadataLocal.ProvidersAttempted, elem.name)
+			ok, setErr := elem.virtualMediaSlotSetter.SetVirtualMediaSlot(ctx, slot, kind, mediaURL)
+			if setErr != nil {
+				err = multierror.Append(err, errors.WithMessagef(setErr, "provider: %v", elem.name))
+				continue
+			}
+			if !ok {
+				err = multierror.Append(err, fmt.Errorf("provider: %v, failed to set virtual media slot", elem.name))
+				continue
+			}
+			metadataLocal.SuccessfulProvider = elem.name
+			return ok, metadataLocal, nil
+		}
+	}
+	return ok, metadataLocal, multierror.Append(err, errors.New("failed to set virtual media slot"))
+}
+
+// SetVirtualMediaSlotFromInterfaces identifies implementations of the VirtualMediaSlotSetter interface and passes the found implementations to the setVirtualMediaSlot() wrapper
+func SetVirtualMediaSlotFromInterfaces(ctx context.Context, slot, kind, mediaURL string, generic []interface{}) (ok bool, metadata Metadata, err error) {
+	setters := make([]virtualMediaSlotSetterProvider, 0)
+	for _, elem := range generic {
+		if elem == nil {
+			continue
+		}
+		temp := virtualMediaSlotSetterProvider{name: getProviderName(elem)}
+		switch p := elem.(type) {
+		case VirtualMediaSlotSetter:
+			temp.virtualMediaSlotSetter = p
+			setters = append(setters, temp)
+		default:
+			e := fmt.Sprintf("not a VirtualMediaSlotSetter implementation: %T", p)
+			err = multierror.Append(err, errors.New(e))
+		}
+	}
+	if len(setters) == 0 {
+		return ok, metadata, multierror.Append(err, errors.New("no VirtualMediaSlotSetter implementations found"))
+	}
+	return setVirtualMediaSlot(ctx, slot, kind, mediaURL, setters)
 }

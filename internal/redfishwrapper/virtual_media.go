@@ -141,20 +141,100 @@ func (c *Client) SetVirtualMedia(ctx context.Context, kind, mediaURL string) (bo
 		return true, nil
 	}
 
-	supportedMediaTypes := []string{}
-	var slotErrors []error
+	slots, supportedMediaTypes := slotsOfKind(virtualMedia, mediaKind)
+	if len(slots) == 0 {
+		return false, fmt.Errorf("not a supported media type: %s. supported media types: %v", kind, supportedMediaTypes)
+	}
+
+	slotErrors := insertMedia(slots, mediaURL)
+	if slotErrors == nil {
+		return true, nil
+	}
+
+	if ejectErr != nil {
+		slotErrors = append([]error{ejectErr}, slotErrors...)
+	}
+
+	return false, fmt.Errorf("all matching virtual media slots failed: %w", errors.Join(slotErrors...))
+}
+
+// SetVirtualMediaSlot sets the virtual media of one slot, the VirtualMedia resource whose Id is
+// slot (for example USB1 or VirtualMedia2), and leaves every other slot as it is. It ejects the
+// slot's media if it holds any, and returns there if mediaURL is empty. Otherwise it inserts
+// mediaURL into the slot. It fails when no slot has the Id, or the slot does not list the kind.
+// A caller that inserts several images names a slot for each, so that no insert ejects another
+// image, on a BMC whose slots each list several kinds too.
+func (c *Client) SetVirtualMediaSlot(ctx context.Context, slot, kind, mediaURL string) (bool, error) {
+	mediaKind, err := virtualMediaKind(kind)
+	if err != nil {
+		return false, err
+	}
+
+	virtualMedia, err := c.getVirtualMedia(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	var vm *schemas.VirtualMedia
+	ids := make([]string, 0, len(virtualMedia))
+	for _, m := range virtualMedia {
+		ids = append(ids, m.ID)
+		if m.ID == slot {
+			vm = m
+		}
+	}
+	if vm == nil {
+		return false, fmt.Errorf("no virtual media slot %q: the slots are %v", slot, ids)
+	}
+	if !slices.Contains(vm.MediaTypes, mediaKind) {
+		return false, fmt.Errorf("virtual media slot %s does not take %s: it takes %v", slot, kind, vm.MediaTypes)
+	}
+
+	if gofish.Deref(vm.Inserted) {
+		// The gofish library v0.22.0+ falls back to PATCH when the EjectMedia action isn't
+		// available, as on some Lenovo XCC implementations.
+		if _, err := vm.EjectMedia(); err != nil {
+			return false, fmt.Errorf("%s: eject: %w", vm.ODataID, err)
+		}
+	}
+
+	if mediaURL == "" {
+		return true, nil
+	}
+
+	if slotErrors := insertMedia([]*schemas.VirtualMedia{vm}, mediaURL); slotErrors != nil {
+		return false, errors.Join(slotErrors...)
+	}
+
+	return true, nil
+}
+
+// slotsOfKind returns the slots that list mediaKind, and the media types the other slots list.
+func slotsOfKind(virtualMedia []*schemas.VirtualMedia, mediaKind schemas.VirtualMediaType) (slots []*schemas.VirtualMedia, supportedMediaTypes []string) {
+	supportedMediaTypes = []string{}
 
 	for _, vm := range virtualMedia {
-		if !slices.Contains(vm.MediaTypes, mediaKind) {
-			for _, mt := range vm.MediaTypes {
-				if !slices.Contains(supportedMediaTypes, string(mt)) {
-					supportedMediaTypes = append(supportedMediaTypes, string(mt))
-				}
-			}
-
+		if slices.Contains(vm.MediaTypes, mediaKind) {
+			slots = append(slots, vm)
 			continue
 		}
 
+		for _, mt := range vm.MediaTypes {
+			if !slices.Contains(supportedMediaTypes, string(mt)) {
+				supportedMediaTypes = append(supportedMediaTypes, string(mt))
+			}
+		}
+	}
+
+	return slots, supportedMediaTypes
+}
+
+// insertMedia tries each slot in order until one accepts mediaURL. It returns nil when a slot
+// accepted it, and otherwise the error of each slot.
+func insertMedia(slots []*schemas.VirtualMedia, mediaURL string) []error {
+	var slotErrors []error
+
+	for _, vm := range slots {
 		insertMediaAttempts := []schemas.VirtualMediaInsertMediaParameters{
 			{
 				Image:          mediaURL,
@@ -178,28 +258,19 @@ func (c *Client) SetVirtualMedia(ctx context.Context, kind, mediaURL string) (bo
 		// 3. Image only (for BMCs that don't support Inserted/WriteProtected properties, e.g., Supermicro X11SDV-4C-TLN2F)
 		var insertErrors []error
 
-		for _, insertMedia := range insertMediaAttempts {
-			if _, err := vm.InsertMedia(&insertMedia); err != nil {
+		for _, params := range insertMediaAttempts {
+			if _, err := vm.InsertMedia(&params); err != nil {
 				insertErrors = append(insertErrors, err)
 				continue
 			}
 
-			return true, nil
+			return nil
 		}
 
 		slotErrors = append(slotErrors, fmt.Errorf("%s: insert: %w", vm.ODataID, errors.Join(insertErrors...)))
-		continue
 	}
 
-	if len(slotErrors) > 0 {
-		if ejectErr != nil {
-			slotErrors = append([]error{ejectErr}, slotErrors...)
-		}
-
-		return false, fmt.Errorf("all matching virtual media slots failed: %w", errors.Join(slotErrors...))
-	}
-
-	return false, fmt.Errorf("not a supported media type: %s. supported media types: %v", kind, supportedMediaTypes)
+	return slotErrors
 }
 
 // InsertedVirtualMedia returns the IDs of virtual media slots that currently have media inserted.
