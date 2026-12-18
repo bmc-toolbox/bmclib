@@ -72,6 +72,8 @@ var (
 		providers.FeatureSetManagerNetworkService,
 		providers.FeatureSetManagerNTPServers,
 		providers.FeatureUpdateManagerEthernetInterface,
+		providers.FeatureGetManagerSerialInterfaces,
+		providers.FeatureUpdateManagerSerialInterface,
 	}
 
 	errManufacturerUnknown = errors.New("error identifying device manufacturer")
@@ -144,6 +146,8 @@ var (
 	_ bmc.CustomSecureBootKeysAllower     = (*Conn)(nil)
 	_ bmc.HTTPBootTLSModeSetter           = (*Conn)(nil)
 	_ bmc.ManagerEthernetInterfaceUpdater = (*Conn)(nil)
+	_ bmc.ManagerSerialInterfacesGetter   = (*Conn)(nil)
+	_ bmc.ManagerSerialInterfaceUpdater   = (*Conn)(nil)
 )
 
 // Conn details for redfish client
@@ -449,4 +453,14 @@ func (c *Conn) SetManagerNTPServers(ctx context.Context, servers []string) (err 
 // UpdateManagerEthernetInterface applies the update to the manager ethernet interface with the given ID
 func (c *Conn) UpdateManagerEthernetInterface(ctx context.Context, id string, update bmc.ManagerEthernetInterfaceUpdate) (err error) {
 	return c.redfishwrapper.UpdateManagerEthernetInterface(ctx, id, update)
+}
+
+// GetManagerSerialInterfaces returns the manager (BMC) serial interfaces
+func (c *Conn) GetManagerSerialInterfaces(ctx context.Context) (interfaces []bmc.ManagerSerialInterface, err error) {
+	return c.redfishwrapper.GetManagerSerialInterfaces(ctx)
+}
+
+// UpdateManagerSerialInterface applies the update to the manager serial interface with the given ID
+func (c *Conn) UpdateManagerSerialInterface(ctx context.Context, id string, update bmc.ManagerSerialInterfaceUpdate) (err error) {
+	return c.redfishwrapper.UpdateManagerSerialInterface(ctx, id, update)
 }
