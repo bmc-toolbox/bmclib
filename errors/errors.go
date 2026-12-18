@@ -178,6 +178,15 @@ var (
 	// ErrManagerSerialInterfacesNotFound is returned when no manager exposes a SerialInterfaces collection with members
 	ErrManagerSerialInterfacesNotFound = errors.New("no manager exposes a SerialInterfaces collection")
 
+	// ErrManagerSerialInterfaceNotFound is returned when the manager SerialInterfaces collection has no member with the requested ID
+	ErrManagerSerialInterfaceNotFound = errors.New("manager has no SerialInterface with the ID")
+
+	// ErrManagerSerialInterfacePropertyNotFound is returned when a manager SerialInterface resource does not report the property to be updated
+	ErrManagerSerialInterfacePropertyNotFound = errors.New("manager SerialInterface resource does not report the property")
+
+	// ErrManagerSerialInterfaceSet is returned when the BMC rejects an update of a manager SerialInterface resource
+	ErrManagerSerialInterfaceSet = errors.New("failed to update manager SerialInterface")
+
 	// ErrSecureBootDatabaseNotFound is returned when the requested UEFI Secure Boot key database
 	// (db, KEK, PK, dbx, ...) is not present in the SecureBootDatabases collection reported by the BMC.
 	ErrSecureBootDatabaseNotFound = errors.New("secure boot key database not found")

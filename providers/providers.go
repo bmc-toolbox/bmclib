@@ -147,4 +147,7 @@ const (
 
 	// FeatureGetManagerSerialInterfaces means an implementation that can read the manager (BMC) serial interfaces
 	FeatureGetManagerSerialInterfaces registrar.Feature = "getmanagerserialinterfaces"
+
+	// FeatureUpdateManagerSerialInterface means an implementation that can update the settings of a manager serial interface
+	FeatureUpdateManagerSerialInterface registrar.Feature = "updatemanagerserialinterface"
 )
