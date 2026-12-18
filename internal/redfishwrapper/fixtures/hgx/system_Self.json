@@ -1,0 +1,27 @@
+{
+    "@odata.type": "#ComputerSystem.v1_21_0.ComputerSystem",
+    "@odata.id": "/redfish/v1/Systems/Self",
+    "Id": "Self",
+    "Name": "System",
+    "Manufacturer": "Giga Computing",
+    "Model": "TO46-SD3-LA07-000",
+    "SerialNumber": "REDACTED-SERIAL",
+    "UUID": "00000000-0000-0000-0000-000000000001",
+    "SystemType": "Physical",
+    "Status": {
+        "State": "Enabled",
+        "Health": "OK"
+    },
+    "Links": {
+        "Chassis": [
+            {
+                "@odata.id": "/redfish/v1/Chassis/Self"
+            }
+        ],
+        "ManagedBy": [
+            {
+                "@odata.id": "/redfish/v1/Managers/Self"
+            }
+        ]
+    }
+}

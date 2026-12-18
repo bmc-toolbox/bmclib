@@ -1,0 +1,29 @@
+{
+    "@odata.type": "#Manager.v1_16_0.Manager",
+    "@odata.id": "/redfish/v1/Managers/Self",
+    "Id": "Self",
+    "Name": "Manager",
+    "Description": "BMC",
+    "ManagerType": "BMC",
+    "Model": "REDACTED",
+    "FirmwareVersion": "REDACTED",
+    "Status": {
+        "Health": "OK",
+        "State": "Enabled"
+    },
+    "Links": {
+        "ManagerForChassis": [
+            {
+                "@odata.id": "/redfish/v1/Chassis/Self"
+            }
+        ],
+        "ManagerForServers": [
+            {
+                "@odata.id": "/redfish/v1/Systems/Self"
+            }
+        ],
+        "ManagerInChassis": {
+            "@odata.id": "/redfish/v1/Chassis/Self"
+        }
+    }
+}

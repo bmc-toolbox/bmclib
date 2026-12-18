@@ -44,7 +44,9 @@ func (c *Client) ServiceRoot() (*gofish.Service, error) {
 }
 
 // System gets the system matching c.systemName or when c.systemName is not set
-// and there is only one system it returns that system.
+// and there is only one system it returns that system. When several systems are
+// exposed and no system name is set, a system with unique identity data (UUID or
+// serial number) is selected; if that is still ambiguous, an error is returned.
 func (c *Client) System() (*schemas.ComputerSystem, error) {
 	if err := c.SessionActive(); err != nil {
 		return nil, err
@@ -62,11 +64,35 @@ func (c *Client) System() (*schemas.ComputerSystem, error) {
 	// If no system name is set and there is only one system, return it.
 	// This is to handle backwards compatibility where we didn't require passing
 	// a system name to the client.
-	if c.systemName == "" && len(systems) == 1 && systems[0] != nil {
-		return systems[0], nil
+	if c.systemName == "" {
+		if len(systems) == 1 && systems[0] != nil {
+			return systems[0], nil
+		}
+
+		// Some services expose auxiliary systems (e.g. an HGX baseboard)
+		// alongside the host system. Prefer a system with identity data when
+		// exactly one system has a UUID or serial number.
+		if s := uniqueSystemWithIdentity(systems); s != nil {
+			return s, nil
+		}
 	}
 
 	return c.matchingSystem(systems)
+}
+
+func uniqueSystemWithIdentity(systems []*schemas.ComputerSystem) *schemas.ComputerSystem {
+	var candidate *schemas.ComputerSystem
+	for _, s := range systems {
+		if s == nil || (s.UUID == "" && s.SerialNumber == "") {
+			continue
+		}
+		if candidate != nil {
+			return nil
+		}
+		candidate = s
+	}
+
+	return candidate
 }
 
 // Manager gets the manager instances of this service. It matches the manager

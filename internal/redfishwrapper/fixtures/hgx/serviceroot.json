@@ -1,0 +1,15 @@
+{
+    "@odata.type": "#ServiceRoot.v1_13_0.ServiceRoot",
+    "@odata.id": "/redfish/v1/",
+    "Id": "RootService",
+    "Name": "Root Service",
+    "Product": "AMI Redfish Server",
+    "RedfishVersion": "1.15.1",
+    "Vendor": "AMI",
+    "Systems": {
+        "@odata.id": "/redfish/v1/Systems"
+    },
+    "Managers": {
+        "@odata.id": "/redfish/v1/Managers"
+    }
+}

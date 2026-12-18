@@ -1,0 +1,25 @@
+{
+    "@odata.type": "#ComputerSystem.v1_22_0.ComputerSystem",
+    "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0",
+    "Id": "HGX_Baseboard_0",
+    "Name": "HGX_Baseboard_0",
+    "Manufacturer": "NVIDIA",
+    "Model": "NA",
+    "SystemType": "Physical",
+    "Status": {
+        "State": "Enabled",
+        "Health": "OK"
+    },
+    "Links": {
+        "Chassis": [
+            {
+                "@odata.id": "/redfish/v1/Chassis/HGX_BMC_0"
+            }
+        ],
+        "ManagedBy": [
+            {
+                "@odata.id": "/redfish/v1/Managers/HGX_BMC_0"
+            }
+        ]
+    }
+}
