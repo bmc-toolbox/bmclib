@@ -1,0 +1,24 @@
+{
+  "@odata.context": "/redfish/v1/$metadata#SerialInterface.SerialInterface",
+  "@odata.etag": "\"422191e272c428aa24e\"",
+  "@odata.id": "/redfish/v1/Managers/1/SerialInterfaces/1",
+  "@odata.type": "#SerialInterface.v1_1_6.SerialInterface",
+  "BitRate": "115200",
+  "DataBits": "8",
+  "Description": "Serial port redirection of the host.",
+  "FlowControl": "None",
+  "Id": "1",
+  "InterfaceEnabled": true,
+  "Name": "Serial Interface",
+  "Oem": {
+    "Lenovo": {
+      "@odata.type": "#LenovoSerialInterface.v1_0_0.LenovoSerialInterfaceProperties",
+      "CLIMode": "UserDefined",
+      "EnterCLIKeySequence": "^[(",
+      "SerialInterfaceState": "Enabled"
+    }
+  },
+  "Parity": "None",
+  "SignalType": "Rs232",
+  "StopBits": "1"
+}

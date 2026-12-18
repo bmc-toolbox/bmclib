@@ -144,4 +144,7 @@ const (
 
 	// FeatureUpdateManagerEthernetInterface means an implementation that can update the properties of a manager ethernet interface
 	FeatureUpdateManagerEthernetInterface registrar.Feature = "updatemanagerethernetinterface"
+
+	// FeatureGetManagerSerialInterfaces means an implementation that can read the manager (BMC) serial interfaces
+	FeatureGetManagerSerialInterfaces registrar.Feature = "getmanagerserialinterfaces"
 )

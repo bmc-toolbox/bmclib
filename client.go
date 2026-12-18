@@ -1006,6 +1006,19 @@ func (c *Client) UpdateManagerEthernetInterface(ctx context.Context, id string, 
 	return err
 }
 
+// GetManagerSerialInterfaces returns the manager (BMC) serial interfaces: whether each is enabled
+// and its bit rate, data bits, parity, stop bits and flow control.
+func (c *Client) GetManagerSerialInterfaces(ctx context.Context) (interfaces []bmc.ManagerSerialInterface, err error) {
+	ctx, span := c.traceprovider.Tracer(pkgName).Start(ctx, "GetManagerSerialInterfaces")
+	defer span.End()
+
+	interfaces, metadata, err := bmc.GetManagerSerialInterfacesFromInterfaces(ctx, c.registry().GetDriverInterfaces())
+	c.setMetadata(metadata)
+	metadata.RegisterSpanAttributes(c.Auth.Host, span)
+
+	return interfaces, err
+}
+
 // FirmwareInstall pass through library function to upload firmware and install firmware
 func (c *Client) FirmwareInstall(ctx context.Context, component, operationApplyTime string, forceInstall bool, reader io.Reader) (taskID string, err error) {
 	ctx, span := c.traceprovider.Tracer(pkgName).Start(ctx, "FirmwareInstall")

@@ -1,0 +1,14 @@
+{
+  "@odata.context": "/redfish/v1/$metadata#SerialInterfaceCollection.SerialInterfaceCollection",
+  "@odata.etag": "\"302eeb3110a02967222\"",
+  "@odata.id": "/redfish/v1/Managers/1/SerialInterfaces",
+  "@odata.type": "#SerialInterfaceCollection.SerialInterfaceCollection",
+  "Description": "A collection of SerialInterface resource instances.",
+  "Members": [
+    {
+      "@odata.id": "/redfish/v1/Managers/1/SerialInterfaces/1"
+    }
+  ],
+  "Members@odata.count": 1,
+  "Name": "SerialInterfaceCollection"
+}
