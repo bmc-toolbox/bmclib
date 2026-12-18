@@ -45,15 +45,22 @@ func ejectPayload() map[string]any {
 // XCC does NOT implement the Redfish VirtualMedia.InsertMedia/EjectMedia
 // *actions* on its media slots; it expects the client to PATCH the VirtualMedia
 // resource directly (Image/Inserted/WriteProtected/TransferProtocolType), as
-// documented in the XCC REST API guide. This method therefore drives the slots
-// with PATCH rather than the gofish action helpers (which fail on XCC with
-// "does not support insert").
+// documented in the XCC REST API guide.
+//
+// The gofish helpers fall back to the same PATCH when a slot lists no action,
+// and that fallback works on XCC: the redfish provider inserted into and
+// ejected an EXT slot of an SR630 V2 (XCC firmware AFBT20X 1.89) through it.
+// This method still sends its own PATCH, because it sets TransferProtocolType
+// from the URL scheme, clears Image on eject, and moves on to the next slot
+// when one refuses the image.
 //
 // kind is a Redfish virtual-media type: "CD", "DVD", "Floppy" or "USBStick".
-// A non-empty mediaURL inserts the image (TransferProtocolType is derived from
-// the URL scheme); an empty mediaURL ejects matching media. Slots are selected
-// by their advertised MediaTypes, preferring free, remote-capable slots — so a
-// remote ISO lands in a "Remote" slot rather than an upload-only "RDOC" slot.
+// A non-empty mediaURL inserts the image; an empty mediaURL ejects matching
+// media. Slots are selected by their advertised MediaTypes and tried in the
+// order of rankSlots: free slots first, "Remote" slots before the others, and
+// upload-only "RDOC" slots last. Not every slot that lists the kind takes a
+// URL: on the firmware above a "Remote" slot answers 400, "The property Image
+// is a read only property", and an "EXT" slot accepts the URL.
 // Implements bmc.VirtualMediaSetter.
 func (c *Conn) SetVirtualMedia(ctx context.Context, kind, mediaURL string) (ok bool, err error) {
 	if !validVirtualMediaKinds[kind] {
