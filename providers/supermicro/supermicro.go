@@ -83,6 +83,8 @@ var Features = registrar.Features{
 	providers.FeatureSetManagerNetworkService,
 	providers.FeatureSetManagerNTPServers,
 	providers.FeatureUpdateManagerEthernetInterface,
+	providers.FeatureGetManagerSerialInterfaces,
+	providers.FeatureUpdateManagerSerialInterface,
 }
 
 // supports
@@ -151,6 +153,8 @@ var (
 	_ bmc.HTTPBootURISetter               = (*Client)(nil)
 	_ bmc.NetworkBootEnabledSetter        = (*Client)(nil)
 	_ bmc.ManagerEthernetInterfaceUpdater = (*Client)(nil)
+	_ bmc.ManagerSerialInterfacesGetter   = (*Client)(nil)
+	_ bmc.ManagerSerialInterfaceUpdater   = (*Client)(nil)
 )
 
 // Client is a Supermicro BMC connection.
@@ -947,4 +951,22 @@ func (c *Client) UpdateManagerEthernetInterface(ctx context.Context, id string, 
 	}
 
 	return c.serviceClient.redfish.UpdateManagerEthernetInterface(ctx, id, update)
+}
+
+// GetManagerSerialInterfaces returns the manager (BMC) serial interfaces
+func (c *Client) GetManagerSerialInterfaces(ctx context.Context) (interfaces []bmc.ManagerSerialInterface, err error) {
+	if c.serviceClient == nil || c.serviceClient.redfish == nil {
+		return nil, errors.Wrap(bmclibErrs.ErrLoginFailed, "client not initialized")
+	}
+
+	return c.serviceClient.redfish.GetManagerSerialInterfaces(ctx)
+}
+
+// UpdateManagerSerialInterface applies the update to the manager serial interface with the given ID
+func (c *Client) UpdateManagerSerialInterface(ctx context.Context, id string, update bmc.ManagerSerialInterfaceUpdate) (err error) {
+	if c.serviceClient == nil || c.serviceClient.redfish == nil {
+		return errors.Wrap(bmclibErrs.ErrLoginFailed, "client not initialized")
+	}
+
+	return c.serviceClient.redfish.UpdateManagerSerialInterface(ctx, id, update)
 }
