@@ -99,6 +99,9 @@ var Features = registrar.Features{
 	providers.FeatureSetManagerNetworkService,
 	providers.FeatureSetManagerNTPServers,
 	providers.FeatureUpdateManagerEthernetInterface,
+	// manager serial
+	providers.FeatureGetManagerSerialInterfaces,
+	providers.FeatureUpdateManagerSerialInterface,
 	// inventory-storage
 	providers.FeatureInventoryRead,
 	// firmware-tasks

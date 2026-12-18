@@ -104,6 +104,8 @@ type testServer struct {
 	netProtoPatchBody string
 	// serialPatched records a PATCH of a serial interface.
 	serialPatched bool
+	// serialPatchBody holds the body of the last PATCH of a serial interface.
+	serialPatchBody string
 	// subscriptionCreated/Deleted record event subscription create/delete.
 	subscriptionCreated bool
 	subscriptionDeleted bool
@@ -151,6 +153,8 @@ type testServerOpts struct {
 	// licenseServiceNotFound drops the LicenseService routes so the mock returns
 	// 404, emulating XCC firmware levels without a LicenseService collection.
 	licenseServiceNotFound bool
+	// rejectSerialPatch makes a PATCH of a serial interface return HTTP 400.
+	rejectSerialPatch bool
 }
 
 // newTestServer builds and starts a TLS mock XCC server.
@@ -611,6 +615,15 @@ func newTestServer(t *testing.T, opts testServerOpts) *testServer {
 				}
 			case "/redfish/v1/Managers/1/SerialInterfaces/1":
 				ts.serialPatched = true
+				if b, err := io.ReadAll(r.Body); err == nil {
+					ts.serialPatchBody = string(b)
+				}
+				if opts.rejectSerialPatch {
+					ts.mu.Unlock()
+					w.WriteHeader(http.StatusBadRequest)
+					_, _ = w.Write([]byte(`{"error":{"message":"The value is not valid for the property"}}`))
+					return
+				}
 			case "/redfish/v1/EventService/Subscriptions/1":
 				ts.subscriptionDeleted = true
 			case "/redfish/v1/EventService":
@@ -709,6 +722,13 @@ func (ts *testServer) networkProtocolPatch() (patched bool, body string) {
 	ts.mu.Lock()
 	defer ts.mu.Unlock()
 	return ts.netProtoPatched, ts.netProtoPatchBody
+}
+
+// serialInterfacePatch reports whether the BMC serial interface was PATCHed and the last body sent.
+func (ts *testServer) serialInterfacePatch() (patched bool, body string) {
+	ts.mu.Lock()
+	defer ts.mu.Unlock()
+	return ts.serialPatched, ts.serialPatchBody
 }
 
 // ethernetInterfacePatch reports whether the BMC ethernet interface was PATCHed and the last body sent.
