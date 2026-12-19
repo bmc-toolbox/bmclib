@@ -696,7 +696,9 @@ func (c *Client) DeactivateSOL(ctx context.Context) (err error) {
 	return err
 }
 
-// Inventory pass through library function to collect hardware and firmware inventory
+// Inventory collects hardware and firmware inventory.
+// Redfish providers expose the host UUID in the returned device's Metadata
+// under constants.SystemUUIDMetadataKey when the system reports it.
 func (c *Client) Inventory(ctx context.Context) (device *common.Device, err error) {
 	ctx, span := c.traceprovider.Tracer(pkgName).Start(ctx, "Inventory")
 	defer span.End()

@@ -6,6 +6,7 @@ import (
 
 	"github.com/pkg/errors"
 
+	"github.com/bmc-toolbox/bmclib/v2/constants"
 	bmclibErrs "github.com/bmc-toolbox/bmclib/v2/errors"
 
 	"github.com/bmc-toolbox/common"
@@ -232,6 +233,13 @@ func (c *Client) systemAttributes(device *common.Device, failOnError bool, softw
 		device.Vendor = sys.Manufacturer
 		device.Model = sys.Model
 		device.Serial = sys.SerialNumber
+	}
+
+	if sys.UUID != "" {
+		if device.Metadata == nil {
+			device.Metadata = make(map[string]string)
+		}
+		device.Metadata[constants.SystemUUIDMetadataKey] = sys.UUID
 	}
 
 	type collectorFuncs []func(

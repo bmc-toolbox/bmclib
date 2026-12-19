@@ -2,6 +2,7 @@ package redfishwrapper
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -10,7 +11,61 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/bmc-toolbox/bmclib/v2/constants"
 )
+
+func TestInventorySystemUUID(t *testing.T) {
+	const systemUUID = "0032331A-24D7-EC11-8000-3CECEFCEFEDA"
+
+	tests := []struct {
+		name     string
+		system   string
+		wantUUID string
+	}{
+		{
+			name:     "UUID without other identity fields",
+			system:   `{"@odata.id":"/redfish/v1/Systems/1","Id":"1","UUID":"` + systemUUID + `"}`,
+			wantUUID: systemUUID,
+		},
+		{
+			name:   "UUID omitted",
+			system: `{"@odata.id":"/redfish/v1/Systems/1","Id":"1"}`,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mux := http.NewServeMux()
+			mux.HandleFunc("/redfish/v1/", endpointFunc(t, "serviceroot.json"))
+			mux.HandleFunc("/redfish/v1/Systems", endpointFunc(t, "systems.json"))
+			mux.HandleFunc("/redfish/v1/Systems/1", func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = io.WriteString(w, tt.system)
+			})
+
+			server := httptest.NewTLSServer(mux)
+			defer server.Close()
+
+			u, err := url.Parse(server.URL)
+			require.NoError(t, err)
+
+			ctx := context.Background()
+			client := NewClient(u.Hostname(), u.Port(), "", "", WithBasicAuthEnabled(true))
+			require.NoError(t, client.Open(ctx))
+			defer client.Close(ctx)
+
+			device, err := client.Inventory(ctx, false)
+			require.NoError(t, err)
+			require.NotNil(t, device)
+			if tt.wantUUID == "" {
+				assert.NotContains(t, device.Metadata, constants.SystemUUIDMetadataKey)
+			} else {
+				assert.Equal(t, tt.wantUUID, device.Metadata[constants.SystemUUIDMetadataKey])
+			}
+		})
+	}
+}
 
 // TestInventoryNICsHasPrefixIDCollision proves that collectEthernetInfo's
 // strings.HasPrefix match is broken when numeric IDs share a common prefix.
