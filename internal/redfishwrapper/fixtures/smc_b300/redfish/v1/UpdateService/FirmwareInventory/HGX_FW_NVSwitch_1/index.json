@@ -1,0 +1,22 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_NVSwitch_1",
+  "Id": "HGX_FW_NVSwitch_1",
+  "Name": "HGX_FW_NVSwitch_1",
+  "Description": "Other image",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "NVIDIA",
+  "Version": "0.0.0",
+  "Status": {
+    "Health": "OK",
+    "HealthRollup": "OK",
+    "State": "Enabled"
+  },
+  "RelatedItem": [],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"9ca91d8feb4dd6aff5ef5b264659ab3e\""
+}

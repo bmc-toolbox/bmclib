@@ -1,0 +1,34 @@
+{
+  "@odata.type": "#Storage.v1_19_0.Storage",
+  "@odata.id": "/redfish/v1/Systems/1/Storage/NVMeSSD",
+  "Id": "NVMeSSD",
+  "Name": "NVMe Storage System",
+  "Drives": [
+    {
+      "@odata.id": "/redfish/v1/Chassis/NVMeSSD.0.Group.0.StorageBackplane/Drives/Disk.Bay.0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/NVMeSSD.0.Group.0.StorageBackplane/Drives/Disk.Bay.1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/NVMeSSD.0.Group.0.StorageBackplane/Drives/Disk.Bay.2"
+    },
+    {
+      "@odata.id": "/redfish/v1/Chassis/NVMeSSD.0.Group.0.StorageBackplane/Drives/Disk.Bay.3"
+    }
+  ],
+  "Links": {
+    "Enclosures": [
+      {
+        "@odata.id": "/redfish/v1/Chassis/NVMeSSD.0.Group.0.StorageBackplane"
+      }
+    ]
+  },
+  "Oem": {},
+  "Description": "NVMe SSD",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "@odata.etag": "\"f870f12e3aa9921465bd84782ce11be5\""
+}

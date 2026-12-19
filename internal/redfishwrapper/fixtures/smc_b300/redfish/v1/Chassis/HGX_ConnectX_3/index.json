@@ -1,0 +1,89 @@
+{
+  "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3",
+  "@odata.type": "#Chassis.v1_22_0.Chassis",
+  "Assembly": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3/Assembly"
+  },
+  "AssetTag": "MLX000647",
+  "ChassisType": "Component",
+  "Controls": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3/Controls"
+  },
+  "EnvironmentMetrics": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3/EnvironmentMetrics"
+  },
+  "Id": "HGX_ConnectX_3",
+  "Links": {
+    "ComputerSystems": [
+      {
+        "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0"
+      }
+    ],
+    "ContainedBy": {
+      "@odata.id": "/redfish/v1/Chassis/HGX_Chassis_0"
+    },
+    "ManagedBy": [
+      {
+        "@odata.id": "/redfish/v1/Managers/HGX_BMC_0"
+      }
+    ],
+    "Switches": [
+      {
+        "@odata.id": "/redfish/v1/Fabrics/HGX_PCIeTopology_3/Switches/ConnectX_Switch_3"
+      }
+    ]
+  },
+  "Location": {
+    "PartLocation": {
+      "LocationType": "Embedded",
+      "ServiceLabel": "ConnectX_3"
+    }
+  },
+  "LogServices": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3/LogServices"
+  },
+  "Manufacturer": "NVIDIA",
+  "Model": "Nvidia ConnectX8 XDR IB/800GBE for Nvidia B300 NVL8 Umbriel System",
+  "Name": "HGX_ConnectX_3",
+  "NetworkAdapters": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3/NetworkAdapters"
+  },
+  "Oem": {
+    "Nvidia": {
+      "@odata.type": "#NvidiaChassis.v1_3_0.NvidiaChassis",
+      "DebugToken": {
+        "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3/Oem/Nvidia/DebugToken"
+      }
+    }
+  },
+  "PCIeDevices": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3/PCIeDevices"
+  },
+  "PCIeSlots": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3/PCIeSlots"
+  },
+  "PartNumber": "MLX000647",
+  "PowerState": "On",
+  "PowerSubsystem": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3/PowerSubsystem"
+  },
+  "SKU": "0x72000000",
+  "Sensors": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3/Sensors"
+  },
+  "SerialNumber": "FAKE000000010",
+  "Status": {
+    "Conditions": [],
+    "Health": "OK",
+    "HealthRollup": "OK",
+    "State": "Enabled"
+  },
+  "ThermalSubsystem": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3/ThermalSubsystem"
+  },
+  "TrustedComponents": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_3/TrustedComponents"
+  },
+  "UUID": "00000000-0000-4000-8000-000000000007",
+  "Version": "0.0.0"
+}

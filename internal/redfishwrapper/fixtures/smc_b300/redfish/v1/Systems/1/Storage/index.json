@@ -1,0 +1,16 @@
+{
+  "@odata.type": "#StorageCollection.StorageCollection",
+  "@odata.id": "/redfish/v1/Systems/1/Storage",
+  "Name": "Storage Collection",
+  "Description": "Storage Collection",
+  "Members@odata.count": 2,
+  "Members": [
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Storage/HA-RAID"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Storage/NVMeSSD"
+    }
+  ],
+  "@odata.etag": "\"1092d335fab5fa0f330e7eaf63fd4c02\""
+}

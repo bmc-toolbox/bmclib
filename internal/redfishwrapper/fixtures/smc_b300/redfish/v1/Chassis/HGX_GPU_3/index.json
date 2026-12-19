@@ -1,0 +1,86 @@
+{
+  "@odata.id": "/redfish/v1/Chassis/HGX_GPU_3",
+  "@odata.type": "#Chassis.v1_22_0.Chassis",
+  "Assembly": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_GPU_3/Assembly"
+  },
+  "ChassisType": "Component",
+  "Controls": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_GPU_3/Controls"
+  },
+  "DepthMm": 0.0,
+  "EnvironmentMetrics": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_GPU_3/EnvironmentMetrics"
+  },
+  "HeightMm": 0.0,
+  "Id": "HGX_GPU_3",
+  "Links": {
+    "ComputerSystems": [
+      {
+        "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0"
+      }
+    ],
+    "ContainedBy": {
+      "@odata.id": "/redfish/v1/Chassis/HGX_GPU_SXM_4"
+    },
+    "ManagedBy": [
+      {
+        "@odata.id": "/redfish/v1/Managers/HGX_BMC_0"
+      }
+    ],
+    "Processors": [
+      {
+        "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Processors/GPU_3"
+      }
+    ]
+  },
+  "Location": {
+    "PartLocation": {
+      "LocationType": "Embedded",
+      "ServiceLabel": "GPU3"
+    }
+  },
+  "LogServices": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_GPU_3/LogServices"
+  },
+  "Manufacturer": "NVIDIA",
+  "MaxPowerWatts": 1100,
+  "MinPowerWatts": 200,
+  "Model": "NVIDIA B300 SXM6 AC",
+  "Name": "HGX_GPU_3",
+  "Oem": {
+    "Nvidia": {
+      "@odata.type": "#NvidiaChassis.v1_6_0.NvidiaChassis"
+    }
+  },
+  "PCIeDevices": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_GPU_3/PCIeDevices"
+  },
+  "PCIeSlots": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_GPU_3/PCIeSlots"
+  },
+  "PartNumber": "692-2G540-0216-000",
+  "PowerState": "On",
+  "PowerSubsystem": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_GPU_3/PowerSubsystem"
+  },
+  "SKU": "0x93070000",
+  "Sensors": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_GPU_3/Sensors"
+  },
+  "SerialNumber": "FAKE000000019",
+  "Status": {
+    "Conditions": [],
+    "Health": "OK",
+    "HealthRollup": "OK",
+    "State": "Enabled"
+  },
+  "ThermalSubsystem": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_GPU_3/ThermalSubsystem"
+  },
+  "TrustedComponents": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_GPU_3/TrustedComponents"
+  },
+  "UUID": "00000000-0000-4000-8000-000000000018",
+  "WidthMm": 0.0
+}

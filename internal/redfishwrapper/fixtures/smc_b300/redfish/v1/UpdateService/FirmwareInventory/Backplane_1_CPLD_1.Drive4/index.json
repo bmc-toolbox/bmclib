@@ -1,0 +1,24 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Backplane_1_CPLD_1.Drive4",
+  "Id": "Backplane_1_CPLD_1.Drive4",
+  "Name": "BackplaneA CPLD1 Drive4 (Slot 3)",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "Samsung",
+  "Version": "0.0.0",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [
+    {
+      "@odata.id": "/redfish/v1/Chassis/NVMeSSD.0.Group.0.StorageBackplane/Drives/Disk.Bay.3"
+    }
+  ],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"16a8b07f54ad393f7842dbf39d76bdf8\""
+}

@@ -1,0 +1,16 @@
+{
+  "@odata.type": "#ProcessorCollection.ProcessorCollection",
+  "@odata.id": "/redfish/v1/Systems/1/Processors",
+  "Name": "Processors Collection",
+  "Description": "Processors Collection",
+  "Members@odata.count": 2,
+  "Members": [
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Processors/1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Processors/2"
+    }
+  ],
+  "@odata.etag": "\"bbd330d55733c9cd322d6702b550d75c\""
+}

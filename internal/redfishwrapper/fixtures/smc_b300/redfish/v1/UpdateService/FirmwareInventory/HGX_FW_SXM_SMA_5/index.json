@@ -1,0 +1,21 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_SXM_SMA_5",
+  "Id": "HGX_FW_SXM_SMA_5",
+  "Name": "HGX_FW_SXM_SMA_5",
+  "Description": "Other image",
+  "Updateable": true,
+  "Manufacturer": "NVIDIA",
+  "Version": "0.0.0",
+  "Status": {
+    "Health": "OK",
+    "HealthRollup": "OK",
+    "State": "Enabled"
+  },
+  "RelatedItem": [],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"8c7c7b50a5e9d2d265ce183040865c2a\""
+}

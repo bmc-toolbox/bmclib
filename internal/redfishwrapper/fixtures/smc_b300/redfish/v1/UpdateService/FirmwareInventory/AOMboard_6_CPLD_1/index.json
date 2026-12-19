@@ -1,0 +1,20 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/AOMboard_6_CPLD_1",
+  "Id": "AOMboard_6_CPLD_1",
+  "Name": "CPLD1 AOM Rear Fan board AOM-GP807-FANA-54V",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "Supermicro",
+  "Version": "0.0.0",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"be92ef80063133e73d90809ce5f4e72d\""
+}

@@ -1,0 +1,32 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/BMC",
+  "Id": "BMC",
+  "Name": "BMC",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "Supermicro",
+  "Active": true,
+  "Staged": false,
+  "Version": "0.0.0",
+  "ReleaseDate": "2026-04-04T00:00:00Z",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [
+    {
+      "@odata.id": "/redfish/v1/Managers/1"
+    }
+  ],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {
+    "Supermicro": {
+      "@odata.type": "#SmcSoftwareInventoryExtensions.v1_0_0.SoftwareInventory",
+      "UniqueFilename": "firmware.bin"
+    }
+  },
+  "@odata.etag": "\"9c25b6393aaefcd9c3458e0e87ee0906\""
+}

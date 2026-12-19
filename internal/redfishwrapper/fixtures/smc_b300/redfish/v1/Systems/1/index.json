@@ -1,0 +1,232 @@
+{
+  "@odata.type": "#ComputerSystem.v1_25_0.ComputerSystem",
+  "@odata.id": "/redfish/v1/Systems/1",
+  "Id": "1",
+  "Name": "System",
+  "Description": "Description of server",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK",
+    "HealthRollup": "OK"
+  },
+  "IPMIHostInterface": {
+    "ServiceEnabled": true
+  },
+  "SerialNumber": "FAKE00000000056",
+  "PartNumber": "SYS-822GS-NB3RT",
+  "SystemType": "Physical",
+  "BiosVersion": "0.0.0",
+  "Manufacturer": "Supermicro",
+  "Model": "SYS-822GS-NB3RT",
+  "SKU": "To be filled by O.E.M.",
+  "UUID": "00000000-0000-4000-8000-000000000032",
+  "ProcessorSummary": {
+    "Count": 2,
+    "Model": "Intel(R) Xeon(R) processor",
+    "Status": {
+      "State": "Enabled",
+      "Health": "OK",
+      "HealthRollup": "OK"
+    },
+    "Metrics": {
+      "@odata.id": "/redfish/v1/Systems/1/ProcessorSummary/ProcessorMetrics"
+    }
+  },
+  "MemorySummary": {
+    "Metrics": {
+      "@odata.id": "/redfish/v1/Systems/1/MemorySummary/MemoryMetrics"
+    },
+    "TotalSystemMemoryGiB": 2048,
+    "MemoryMirroring": "System",
+    "Status": {
+      "State": "Enabled",
+      "Health": "OK",
+      "HealthRollup": "OK"
+    }
+  },
+  "IndicatorLED": "Off",
+  "LocationIndicatorActive": false,
+  "PowerState": "On",
+  "Boot": {
+    "BootSourceOverrideEnabled": "Disabled",
+    "BootSourceOverrideMode": "Legacy",
+    "BootSourceOverrideTarget": "None",
+    "BootSourceOverrideTarget@Redfish.AllowableValues": [
+      "None",
+      "Pxe",
+      "Hdd",
+      "Cd",
+      "BiosSetup",
+      "Usb",
+      "Floppy",
+      "UsbCd",
+      "Diags",
+      "UefiBootNext",
+      "UefiHttp"
+    ],
+    "BootNext": null,
+    "BootOrder": [
+      "Boot0000",
+      "Boot0002",
+      "Boot0003",
+      "Boot0004",
+      "Boot0005",
+      "Boot0006",
+      "Boot0007",
+      "Boot0008",
+      "Boot0009",
+      "Boot000A",
+      "Boot000B",
+      "Boot000C",
+      "Boot000D",
+      "Boot000E",
+      "Boot0001"
+    ],
+    "Certificates": {
+      "@odata.id": "/redfish/v1/Systems/1/Boot/Certificates"
+    },
+    "BootOptions": {
+      "@odata.id": "/redfish/v1/Systems/1/BootOptions"
+    },
+    "AutomaticRetryConfig": "Disabled"
+  },
+  "BootProgress": {
+    "LastState": "SystemHardwareInitializationComplete",
+    "OemLastState": null,
+    "LastStateTime": "2026-09-25T02:33:48Z"
+  },
+  "Processors": {
+    "@odata.id": "/redfish/v1/Systems/1/Processors"
+  },
+  "EthernetInterfaces": {
+    "@odata.id": "/redfish/v1/Systems/1/EthernetInterfaces"
+  },
+  "Storage": {
+    "@odata.id": "/redfish/v1/Systems/1/Storage"
+  },
+  "LogServices": {
+    "@odata.id": "/redfish/v1/Systems/1/LogServices"
+  },
+  "Bios": {
+    "@odata.id": "/redfish/v1/Systems/1/Bios"
+  },
+  "SecureBoot": {
+    "@odata.id": "/redfish/v1/Systems/1/SecureBoot"
+  },
+  "Memory": {
+    "@odata.id": "/redfish/v1/Systems/1/Memory"
+  },
+  "PowerOnDelaySeconds": 3,
+  "PowerOnDelaySeconds@Redfish.AllowableNumbers": [
+    "3:254:1"
+  ],
+  "PowerOffDelaySeconds": 3,
+  "PowerOffDelaySeconds@Redfish.AllowableNumbers": [
+    "3:254:1"
+  ],
+  "PowerCycleDelaySeconds": 10,
+  "PowerCycleDelaySeconds@Redfish.AllowableNumbers": [
+    "10:254:1"
+  ],
+  "AssetTag": null,
+  "VirtualMediaConfig": {
+    "ServiceEnabled": true,
+    "Port": 623
+  },
+  "VirtualMedia": {
+    "@odata.id": "/redfish/v1/Managers/1/VirtualMedia"
+  },
+  "GraphicalConsole": {
+    "ServiceEnabled": true,
+    "Port": 5900,
+    "MaxConcurrentSessions": 4,
+    "ConnectTypesSupported": [
+      "KVMIP"
+    ]
+  },
+  "SerialConsole": {
+    "MaxConcurrentSessions": 1,
+    "SSH": {
+      "ServiceEnabled": true,
+      "Port": 22,
+      "SharedWithManagerCLI": true,
+      "ConsoleEntryCommand": "cd system1/sol1; start",
+      "HotKeySequenceDisplay": "press <Enter>, <Esc>, and then <T> to terminate session"
+    },
+    "IPMI": {
+      "ServiceEnabled": true,
+      "Port": 623,
+      "HotKeySequenceDisplay": "Press ~.  - terminate connection"
+    }
+  },
+  "NetworkInterfaces": {
+    "@odata.id": "/redfish/v1/Systems/1/NetworkInterfaces"
+  },
+  "Oem": {
+    "Supermicro": {
+      "FixedBootOrder": {
+        "@odata.id": "/redfish/v1/Systems/1/Oem/Supermicro/FixedBootOrder"
+      }
+    }
+  },
+  "Links": {
+    "Chassis": [
+      {
+        "@odata.id": "/redfish/v1/Chassis/1"
+      }
+    ],
+    "ManagedBy": [
+      {
+        "@odata.id": "/redfish/v1/Managers/1"
+      }
+    ],
+    "PoweredBy": [
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/1"
+      },
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/2"
+      },
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/3"
+      },
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/4"
+      },
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/5"
+      },
+      {
+        "@odata.id": "/redfish/v1/Chassis/1/PowerSubsystem/PowerSupplies/6"
+      }
+    ],
+    "Oem": {}
+  },
+  "Actions": {
+    "Oem": {
+      "#OemSystemExtensions.Reset": {
+        "target": "/redfish/v1/Systems/1/Actions/Oem/OemSystemExtensions.Reset",
+        "@Redfish.ActionInfo": "/redfish/v1/Systems/1/Actions/Oem/OemSystemExtensions/ResetActionInfo"
+      }
+    },
+    "#ComputerSystem.Reset": {
+      "target": "/redfish/v1/Systems/1/Actions/ComputerSystem.Reset",
+      "@Redfish.ActionInfo": "/redfish/v1/Systems/1/ResetActionInfo",
+      "ResetType@Redfish.AllowableValues": [
+        "On",
+        "ForceOff",
+        "GracefulShutdown",
+        "GracefulRestart",
+        "ForceRestart",
+        "Nmi",
+        "ForceOn",
+        "PowerCycle",
+        "FullPowerCycle"
+      ]
+    },
+    "#ComputerSystem.Decommission": {
+      "target": "/redfish/v1/Systems/1/Actions/ComputerSystem.Decommission"
+    }
+  },
+  "@odata.etag": "\"85a4f67b55a27f1f549209fb41039b12\""
+}

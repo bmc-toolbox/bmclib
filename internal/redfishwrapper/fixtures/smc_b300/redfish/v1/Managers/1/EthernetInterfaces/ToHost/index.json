@@ -1,0 +1,49 @@
+{
+  "@odata.type": "#EthernetInterface.v1_12_4.EthernetInterface",
+  "@odata.id": "/redfish/v1/Managers/1/EthernetInterfaces/ToHost",
+  "Id": "ToHost",
+  "Name": "Manager Ethernet Interface",
+  "Description": "Management Network Interface",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "InterfaceEnabled": true,
+  "PermanentMACAddress": "02:00:00:00:00:08",
+  "MACAddress": "02:00:00:00:00:08",
+  "SpeedMbps": 100,
+  "AutoNeg": true,
+  "FullDuplex": true,
+  "MTUSize": 1500,
+  "HostName": null,
+  "FQDN": null,
+  "IPv4Addresses": [
+    {
+      "Address": "169.254.3.254",
+      "SubnetMask": "255.255.255.0",
+      "AddressOrigin": "Static",
+      "Gateway": "169.254.3.254"
+    }
+  ],
+  "IPv4StaticAddresses": [
+    {
+      "Address": "169.254.3.254",
+      "SubnetMask": "255.255.255.0",
+      "Gateway": "169.254.3.254"
+    }
+  ],
+  "NameServers": [],
+  "Links": {
+    "HostInterface": {
+      "@odata.id": "/redfish/v1/Managers/1/HostInterfaces/1"
+    }
+  },
+  "Oem": {
+    "Supermicro": {
+      "@odata.type": "#SmcEthernetInterfaceExtensions.v1_0_1.EthernetInterface",
+      "USBConnection": "RNDIS"
+    }
+  },
+  "LinkStatus": "LinkUp",
+  "@odata.etag": "\"2143890a5d15865779757870709b416a\""
+}

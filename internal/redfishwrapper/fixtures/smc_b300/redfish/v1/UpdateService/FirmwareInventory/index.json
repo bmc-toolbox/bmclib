@@ -1,0 +1,256 @@
+{
+  "@odata.type": "#SoftwareInventoryCollection.SoftwareInventoryCollection",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory",
+  "Name": "Firmware Inventory Collection",
+  "Members@odata.count": 82,
+  "Members": [
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/BMC"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/BIOS"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Backup_BMC"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Golden_BMC"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Backup_BIOS"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Golden_BIOS"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Motherboard_CPLD_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Golden_Motherboard_CPLD_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Motherboard_CPLD_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Backplane_1_CPLD_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Backplane_2_CPLD_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/AOMboard_2_CPLD_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/AOMboard_3_CPLD_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/AOMboard_4_CPLD_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/AOMboard_5_CPLD_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/AOMboard_6_CPLD_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/PowerSupply1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/PowerSupply2"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/PowerSupply3"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/PowerSupply4"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/PowerSupply5"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/PowerSupply6"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Broadcom1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Motherboard_PCIeSwitch_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Motherboard_PCIeSwitch_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/NIC1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/NIC2"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/NIC3"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Capsule_MCU"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Capsule_BIOS"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Staging_Capsule_BIOS"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Staging_Capsule_MCU"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Backplane_1_CPLD_1.Drive1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Backplane_1_CPLD_1.Drive2"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Backplane_1_CPLD_1.Drive3"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Backplane_1_CPLD_1.Drive4"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_BMC_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ConnectX_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ConnectX_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ConnectX_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ConnectX_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ConnectX_4"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ConnectX_5"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ConnectX_6"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ConnectX_7"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ConnectX_SMA_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ConnectX_SMA_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ConnectX_SMA_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ConnectX_SMA_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ERoT_BMC_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ERoT_FPGA_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ERoT_NVLinkManagementNIC_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ERoT_NVSwitch_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_ERoT_NVSwitch_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_FPGA_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_GPU_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_GPU_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_GPU_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_GPU_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_GPU_4"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_GPU_5"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_GPU_6"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_GPU_7"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_NVLinkManagementNIC_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_NVSwitch_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_NVSwitch_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_SXM_SMA_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_SXM_SMA_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_SXM_SMA_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_SXM_SMA_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_SXM_SMA_4"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_SXM_SMA_5"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_SXM_SMA_6"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_SXM_SMA_7"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_InfoROM_GPU_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_InfoROM_GPU_1"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_InfoROM_GPU_2"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_InfoROM_GPU_3"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_InfoROM_GPU_4"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_InfoROM_GPU_5"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_InfoROM_GPU_6"
+    },
+    {
+      "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_InfoROM_GPU_7"
+    }
+  ],
+  "Oem": {},
+  "@odata.etag": "\"716533814293359c5a442130da7ffbc6\""
+}

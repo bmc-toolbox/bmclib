@@ -1,0 +1,80 @@
+{
+  "@odata.id": "/redfish/v1/Chassis/HGX_NVSwitch_1",
+  "@odata.type": "#Chassis.v1_22_0.Chassis",
+  "Assembly": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_NVSwitch_1/Assembly"
+  },
+  "ChassisType": "Component",
+  "Controls": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_NVSwitch_1/Controls"
+  },
+  "EnvironmentMetrics": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_NVSwitch_1/EnvironmentMetrics"
+  },
+  "Id": "HGX_NVSwitch_1",
+  "Links": {
+    "ComputerSystems": [
+      {
+        "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0"
+      }
+    ],
+    "ContainedBy": {
+      "@odata.id": "/redfish/v1/Chassis/HGX_Chassis_0"
+    },
+    "ManagedBy": [
+      {
+        "@odata.id": "/redfish/v1/Managers/HGX_BMC_0"
+      }
+    ],
+    "Switches": [
+      {
+        "@odata.id": "/redfish/v1/Fabrics/HGX_NVLinkFabric_0/Switches/NVSwitch_1"
+      }
+    ]
+  },
+  "Location": {
+    "PartLocation": {
+      "LocationType": "Embedded"
+    }
+  },
+  "LogServices": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_NVSwitch_1/LogServices"
+  },
+  "Manufacturer": "NVIDIA",
+  "Model": "QM3 IB 800",
+  "Name": "HGX_NVSwitch_1",
+  "Oem": {
+    "Nvidia": {
+      "@odata.type": "#NvidiaChassis.v1_3_0.NvidiaChassis",
+      "DebugToken": {
+        "@odata.id": "/redfish/v1/Chassis/HGX_NVSwitch_1/Oem/Nvidia/DebugToken"
+      }
+    }
+  },
+  "PCIeDevices": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_NVSwitch_1/PCIeDevices"
+  },
+  "PCIeSlots": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_NVSwitch_1/PCIeSlots"
+  },
+  "PartNumber": "699-26612-0060-C00",
+  "PowerState": "On",
+  "PowerSubsystem": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_NVSwitch_1/PowerSubsystem"
+  },
+  "SKU": "0x190100CF",
+  "Sensors": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_NVSwitch_1/Sensors"
+  },
+  "SerialNumber": "FAKE000000010",
+  "Status": {
+    "Conditions": [],
+    "Health": "OK",
+    "HealthRollup": "OK",
+    "State": "Enabled"
+  },
+  "ThermalSubsystem": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_NVSwitch_1/ThermalSubsystem"
+  },
+  "UUID": "00000000-0000-4000-8000-00000000002f"
+}

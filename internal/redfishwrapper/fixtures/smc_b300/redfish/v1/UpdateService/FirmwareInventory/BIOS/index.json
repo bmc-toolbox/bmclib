@@ -1,0 +1,32 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/BIOS",
+  "Id": "BIOS",
+  "Name": "BIOS",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "Supermicro",
+  "Active": true,
+  "Staged": false,
+  "Version": "0.0.0",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Bios"
+    }
+  ],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {
+    "Supermicro": {
+      "@odata.type": "#SmcSoftwareInventoryExtensions.v1_0_0.SoftwareInventory",
+      "UniqueFilename": "firmware.bin",
+      "MicrocodeVersion": "0.0.0"
+    }
+  },
+  "@odata.etag": "\"87e049ba609b83d28a1f6dd4fc5e5238\""
+}

@@ -1,0 +1,16 @@
+{
+  "@odata.type": "#ComputerSystemCollection.ComputerSystemCollection",
+  "@odata.id": "/redfish/v1/Systems",
+  "Name": "Computer System Collection",
+  "Description": "Computer System Collection",
+  "Members@odata.count": 2,
+  "Members": [
+    {
+      "@odata.id": "/redfish/v1/Systems/1"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0"
+    }
+  ],
+  "@odata.etag": "\"4924334b278db9ea4df974dfe7948bf0\""
+}

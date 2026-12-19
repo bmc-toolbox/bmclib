@@ -1,0 +1,32 @@
+{
+  "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Memory",
+  "@odata.type": "#MemoryCollection.MemoryCollection",
+  "Members": [
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Memory/GPU_0_DRAM_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Memory/GPU_1_DRAM_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Memory/GPU_2_DRAM_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Memory/GPU_3_DRAM_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Memory/GPU_4_DRAM_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Memory/GPU_5_DRAM_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Memory/GPU_6_DRAM_0"
+    },
+    {
+      "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0/Memory/GPU_7_DRAM_0"
+    }
+  ],
+  "Members@odata.count": 8,
+  "Name": "Memory Module Collection"
+}

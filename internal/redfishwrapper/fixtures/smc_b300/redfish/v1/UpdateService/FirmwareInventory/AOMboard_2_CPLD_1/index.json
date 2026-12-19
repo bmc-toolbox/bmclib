@@ -1,0 +1,20 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/AOMboard_2_CPLD_1",
+  "Id": "AOMboard_2_CPLD_1",
+  "Name": "CPLD1 AOM Rear top Fan board AOM-528G-FAN-CAS2 R1.20",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "Supermicro",
+  "Version": "0.0.0",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"6fe4eae4ea8bf8e57786216cb752b605\""
+}

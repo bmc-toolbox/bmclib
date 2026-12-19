@@ -1,0 +1,32 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Staging_Capsule_MCU",
+  "Id": "Staging_Capsule_MCU",
+  "Name": "Capsule MCU Staging",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "Supermicro",
+  "Version": "Not Present",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [
+    {
+      "@odata.id": "/redfish/v1/Systems/1/Bios"
+    }
+  ],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {
+    "Supermicro": {
+      "@odata.type": "#SmcSoftwareInventoryExtensions.v1_0_0.SoftwareInventory",
+      "SeamlessPackageVersion": "Not Present",
+      "LayoutID": "0",
+      "Description": "MCU_BirchStream",
+      "SystemRebootRequired": false
+    }
+  },
+  "@odata.etag": "\"82f90c9086c83e63264052f3b1e0d954\""
+}

@@ -1,0 +1,50 @@
+{
+  "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_4",
+  "@odata.type": "#Chassis.v1_22_0.Chassis",
+  "Certificates": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_IRoT_ConnectX_4/Certificates"
+  },
+  "ChassisType": "Component",
+  "Id": "HGX_IRoT_ConnectX_4",
+  "Links": {
+    "ComputerSystems": [
+      {
+        "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0"
+      }
+    ],
+    "ContainedBy": {
+      "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_4"
+    },
+    "ManagedBy": [
+      {
+        "@odata.id": "/redfish/v1/Managers/HGX_BMC_0"
+      }
+    ],
+    "Oem": {
+      "Nvidia": {
+        "@odata.type": "#NvidiaChassis.v1_3_0.NvidiaChassis",
+        "ComponentsProtected": [
+          {
+            "@odata.id": "/redfish/v1/Chassis/HGX_ConnectX_4/NetworkAdapters/ConnectX_NIC_4"
+          }
+        ]
+      }
+    }
+  },
+  "Location": {
+    "PartLocation": {
+      "LocationType": "Embedded"
+    }
+  },
+  "Manufacturer": "NVIDIA",
+  "Name": "HGX_IRoT_ConnectX_4",
+  "SKU": "NA",
+  "SerialNumber": "FAKE00000000000028",
+  "Status": {
+    "Conditions": [],
+    "Health": "OK",
+    "HealthRollup": "OK",
+    "State": "Enabled"
+  },
+  "UUID": "00000000-0000-4000-8000-000000000008"
+}

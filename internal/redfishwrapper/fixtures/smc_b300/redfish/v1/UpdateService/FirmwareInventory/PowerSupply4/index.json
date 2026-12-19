@@ -1,0 +1,20 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/PowerSupply4",
+  "Id": "PowerSupply4",
+  "Name": "Power Supply 4 PWS-6K61G-2R",
+  "Updateable": false,
+  "WriteProtected": true,
+  "Manufacturer": "Supermicro",
+  "Version": "0.0.0",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"b2d8bb0265b14a1d82f1e0e65540cadb\""
+}

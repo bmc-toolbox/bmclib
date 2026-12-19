@@ -1,0 +1,22 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/HGX_FW_BMC_0",
+  "Id": "HGX_FW_BMC_0",
+  "Name": "HGX_FW_BMC_0",
+  "Description": "BMC image",
+  "Updateable": true,
+  "WriteProtected": false,
+  "Manufacturer": "NVIDIA",
+  "Version": "0.0.0",
+  "Status": {
+    "Health": "OK",
+    "HealthRollup": "OK",
+    "State": "Enabled"
+  },
+  "RelatedItem": [],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"a6c078d5793a85d4b1f5e2dc2d0a4b70\""
+}

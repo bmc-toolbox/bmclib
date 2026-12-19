@@ -1,0 +1,18 @@
+{
+  "@odata.type": "#NetworkInterface.v1_2_3.NetworkInterface",
+  "@odata.id": "/redfish/v1/Systems/1/NetworkInterfaces/2",
+  "Id": "2",
+  "Name": "Network Interface 2",
+  "NetworkDeviceFunctions": {
+    "@odata.id": "/redfish/v1/Systems/1/NetworkInterfaces/2/NetworkDeviceFunctions"
+  },
+  "Ports": {
+    "@odata.id": "/redfish/v1/Systems/1/NetworkInterfaces/2/Ports"
+  },
+  "Links": {
+    "NetworkAdapter": {
+      "@odata.id": "/redfish/v1/Chassis/1/NetworkAdapters/2"
+    }
+  },
+  "@odata.etag": "\"8788bc154e67f80df7743d34cab48e70\""
+}

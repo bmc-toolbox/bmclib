@@ -1,0 +1,71 @@
+{
+  "@odata.id": "/redfish/v1/Chassis/HGX_BMC_0",
+  "@odata.type": "#Chassis.v1_22_0.Chassis",
+  "Assembly": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_BMC_0/Assembly"
+  },
+  "ChassisType": "Component",
+  "Controls": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_BMC_0/Controls"
+  },
+  "EnvironmentMetrics": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_BMC_0/EnvironmentMetrics"
+  },
+  "Id": "HGX_BMC_0",
+  "Links": {
+    "ComputerSystems": [
+      {
+        "@odata.id": "/redfish/v1/Systems/HGX_Baseboard_0"
+      }
+    ],
+    "ContainedBy": {
+      "@odata.id": "/redfish/v1/Chassis/HGX_Chassis_0"
+    },
+    "ManagedBy": [
+      {
+        "@odata.id": "/redfish/v1/Managers/HGX_BMC_0"
+      }
+    ]
+  },
+  "Location": {
+    "PartLocation": {
+      "LocationType": "Embedded"
+    }
+  },
+  "LogServices": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_BMC_0/LogServices"
+  },
+  "Manufacturer": "NVIDIA",
+  "Model": "P2312-C00",
+  "Name": "HGX_BMC_0",
+  "Oem": {
+    "Nvidia": {
+      "@odata.type": "#NvidiaChassis.v1_6_0.NvidiaChassis"
+    }
+  },
+  "PCIeDevices": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_BMC_0/PCIeDevices"
+  },
+  "PCIeSlots": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_BMC_0/PCIeSlots"
+  },
+  "PartNumber": "699-22312-0123-500",
+  "PowerState": "On",
+  "PowerSubsystem": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_BMC_0/PowerSubsystem"
+  },
+  "SKU": "0x55240D10",
+  "Sensors": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_BMC_0/Sensors"
+  },
+  "SerialNumber": "FAKE000000008",
+  "Status": {
+    "Conditions": [],
+    "Health": "OK",
+    "HealthRollup": "OK",
+    "State": "Enabled"
+  },
+  "ThermalSubsystem": {
+    "@odata.id": "/redfish/v1/Chassis/HGX_BMC_0/ThermalSubsystem"
+  }
+}

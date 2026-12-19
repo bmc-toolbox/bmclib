@@ -1,0 +1,25 @@
+{
+  "@odata.type": "#SoftwareInventory.v1_12_0.SoftwareInventory",
+  "@odata.id": "/redfish/v1/UpdateService/FirmwareInventory/Motherboard_PCIeSwitch_1",
+  "Id": "Motherboard_PCIeSwitch_1",
+  "Name": "PLX1 motherboard",
+  "Manufacturer": "Broadcom",
+  "Updateable": true,
+  "WriteProtected": false,
+  "SoftwareId": "X14DBG-LC-PLX1",
+  "AdditionalVersions": {
+    "BootParameters": "0.0.0",
+    "FactoryConfiguration": "0.0.0"
+  },
+  "Version": "0.0.0",
+  "Status": {
+    "State": "Enabled",
+    "Health": "OK"
+  },
+  "RelatedItem": [],
+  "Actions": {
+    "Oem": {}
+  },
+  "Oem": {},
+  "@odata.etag": "\"57af5eb6001e3587965e65ff2c1f3812\""
+}
