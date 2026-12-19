@@ -706,6 +706,17 @@ func (c *Client) Inventory(ctx context.Context) (device *common.Device, err erro
 	return device, err
 }
 
+// ChassisInventory pass through library function to collect hardware and
+// firmware inventory for every system in the chassis
+func (c *Client) ChassisInventory(ctx context.Context) (chassis *common.Chassis, err error) {
+	ctx, span := c.traceprovider.Tracer(pkgName).Start(ctx, "ChassisInventory")
+	defer span.End()
+
+	chassis, metadata, err := bmc.GetChassisInventoryFromInterfaces(ctx, c.registry().GetDriverInterfaces())
+	c.setMetadata(metadata)
+	return chassis, err
+}
+
 // GetBiosConfiguration returns the BIOS configuration of the host as a map of setting names to values.
 func (c *Client) GetBiosConfiguration(ctx context.Context) (biosConfig map[string]string, err error) {
 	ctx, span := c.traceprovider.Tracer(pkgName).Start(ctx, "GetBiosConfiguration")

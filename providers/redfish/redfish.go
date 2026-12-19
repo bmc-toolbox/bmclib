@@ -290,6 +290,11 @@ func (c *Conn) Inventory(ctx context.Context) (device *common.Device, err error)
 	return c.redfishwrapper.Inventory(ctx, c.failInventoryOnError)
 }
 
+// ChassisInventory collects hardware and firmware inventory for every system in the chassis
+func (c *Conn) ChassisInventory(ctx context.Context) (chassis *common.Chassis, err error) {
+	return c.redfishwrapper.ChassisInventory(ctx, c.failInventoryOnError)
+}
+
 // GetBiosConfiguration return bios configuration
 func (c *Conn) GetBiosConfiguration(ctx context.Context) (biosConfig map[string]string, err error) {
 	return c.redfishwrapper.GetBiosConfiguration(ctx)
